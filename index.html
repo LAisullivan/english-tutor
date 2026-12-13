@@ -22,7 +22,9 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pub{font-size:13px;opacity:.85;margin-left:10px;font-weight:400;white-space:nowrap}
 </style>
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('ngsl-tutor:theme'))||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 </head>
 <body>
 <style>
@@ -41,11 +43,11 @@ button{cursor:pointer}
 </style>
 <header class="top">
   <h1>英文家教｜從零基礎到精通</h1>
-  <p class="sub" id="sub">高頻單字課程</p>
+  <p class="sub"><span id="sub">高頻單字課程</span><span class="pub" id="pubTime">・發布 2026/12/13 16:40</span></p>
   <div class="bar">
     <label>課次 <select id="lessonSel"></select></label>
     <label>語速 <input type="range" id="rate" min="0.7" max="1.2" step="0.05" value="0.85"><span id="rateV">0.85×</span></label>
-    <label>聲音 <select id="voiceSel"><option value="">預設</option><option value="buttery">Buttery 溫潤</option><option value="airy">Airy 輕柔</option><option value="glassy">Glassy 清亮</option><option value="rounded">Rounded 圓潤</option></select></label><button class="hbtn" id="exLang" aria-pressed="false">講解：中文</button><button class="hbtn" id="zhAll" aria-pressed="false">隱藏中文</button><button class="hbtn" id="loopBtn" aria-pressed="false">循環播放：關</button><span class="tools"><span class="tl">工具</span><button class="hbtn" id="toolTrans" aria-pressed="false">翻譯</button><button class="hbtn" id="toolRev" aria-pressed="false">複習本</button><button class="hbtn" id="toolProg" aria-pressed="false">進度與程度</button><a class="hbtn" id="docLink" target="_blank" rel="noopener" hidden>本課講義 ↗</a></span><span id="ttsNote" style="font-size:13px;opacity:.85"></span>
+    <label>聲音 <select id="voiceSel"><option value="">預設</option><option value="buttery">Buttery 溫潤</option><option value="airy">Airy 輕柔</option><option value="glassy">Glassy 清亮</option><option value="rounded">Rounded 圓潤</option></select></label><button class="hbtn" id="exLang" aria-pressed="false">講解：中文</button><button class="hbtn" id="zhAll" aria-pressed="false">隱藏中文</button><button class="hbtn" id="loopBtn" aria-pressed="false">循環播放：關</button><button class="hbtn" id="themeBtn" aria-pressed="false">深色模式</button><span class="tools"><span class="tl">工具</span><button class="hbtn" id="toolTrans" aria-pressed="false">翻譯</button><button class="hbtn" id="toolRev" aria-pressed="false">複習本</button><button class="hbtn" id="toolProg" aria-pressed="false">進度與程度</button><a class="hbtn" id="docLink" target="_blank" rel="noopener" hidden>本課講義 ↗</a></span><span id="ttsNote" style="font-size:13px;opacity:.85"></span>
   </div>
   <div class="tabs" role="tablist">
     <button role="tab" data-m="srs" aria-selected="false">0 今日複習 <span id="srsBadge"></span><span class="ck"></span></button>
@@ -125,7 +127,7 @@ body.nozh .zh,body.nozh .s,body.nozh .wzh,body.nozh .tip{display:none!important}
 .ck:not(:empty){margin-left:6px;color:var(--ok);font-weight:800}.tabs button[aria-selected=false] .ck:not(:empty){color:#9fe3c4}
 .tsep{flex:none;width:2px;margin:10px 6px;background:var(--tealink);opacity:.35;border-radius:2px}
 #stepNav:not(:empty){margin-top:24px;padding:18px;border-radius:18px;border:2px dashed var(--line);display:grid;gap:12px}
-#stepNav .sn-h{font-weight:700}#stepNav .sn-d{display:flex;gap:6px;flex-wrap:wrap}#stepNav .sn-d span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card,#f4efe6);color:var(--mute)}
+#stepNav .sn-h{font-weight:700}#stepNav .sn-d{display:flex;gap:6px;flex-wrap:wrap}#stepNav .sn-d span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--sand);color:var(--mute)}
 #stepNav .sn-d span.on{background:var(--teal);color:var(--tealink)}#stepNav .sn-d span.ok{color:var(--ok)}
 .tools{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;padding-left:10px;border-left:2px solid rgba(255,255,255,.35)}.tools .tl{font-size:13px;opacity:.8}
 a.hbtn{display:inline-flex;align-items:center;text-decoration:none}
@@ -344,6 +346,8 @@ catch(e){grading=null;const box=$('#fbBox');if(box&&mode==='talk'&&qk(cur)===k)b
 /* ---------- 循環、隱藏中文、還可以怎麼說 ---------- */
 let loop=store.get('loop',false),hideZh=store.get('hideZh',false);
 function applyToggles(){document.body.classList.toggle('nozh',hideZh);const z=$('#zhAll');z.setAttribute('aria-pressed',hideZh);z.textContent=hideZh?'顯示中文':'隱藏中文';const l=$('#loopBtn');l.setAttribute('aria-pressed',loop);l.textContent='循環播放：'+(loop?'開':'關')}
+function applyTheme(){const d=document.documentElement.dataset.theme==='dark',b=$('#themeBtn');b.setAttribute('aria-pressed',d);b.textContent=d?'淺色模式':'深色模式'}
+$('#themeBtn').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;store.set('theme',t);applyTheme()};applyTheme();
 $('#zhAll').onclick=()=>{hideZh=!hideZh;store.set('hideZh',hideZh);applyToggles()};
 $('#loopBtn').onclick=()=>{loop=!loop;store.set('loop',loop);applyToggles();if(!loop&&auto&&!speaking)auto=false};
 function autoNext(){if(loop&&tts&&['read','words','shadow','talk'].includes(mode))playOne()}
