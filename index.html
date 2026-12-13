@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英文家教 從零基礎到精通</title>
+<meta name="claude:search" content="An English tutor page for a high-frequency word course: it reads each lesson's words and article aloud, guides reading sentence by sentence with Chinese translations, runs shadowing practice with a microphone check, and gives feedback on spoken answers. Looks like a language-lab console with a large sentence card, mode tabs and play controls. Also called a shadowing player, read-along trainer or pronunciation coach.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient tutor at a language-lab booth — calm, clear, encouraging.
+   IDEA: the language-lab console: one big line on the screen, a play key, a talk key.
+   PICTURE: the large sentence card with its controls, at the top, under a modest title.
+   COLOUR and TYPE: white ground, deep lab teal panel, sand support, coral talk key; Inter + Noto Sans TC.
+   LAYOUT: header strip, mode tabs, the stage card, then the list for the current mode. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1a1c);--ink:light-dark(#13201f,#e8efee);--mute:light-dark(#5b6b6a,#9fb2b0);--teal:light-dark(#0f5257,#1d7a80);--tealink:#ffffff;--sand:light-dark(#efe6d6,#22302f);--line:light-dark(#d9e0df,#2c3d3c);--coral:#ff6b4a;--ok:light-dark(#127a4a,#4fd39a);--miss:light-dark(#c2361c,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--teal);color:var(--tealink);padding:18px max(4vw,16px) 0}
+.top h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.1;font-weight:700}
+.top .sub{opacity:.85;font-size:14px;margin:4px 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-bottom:14px}
+.bar label{font-size:14px;display:flex;gap:8px;align-items:center}
+.bar select{max-width:260px;min-height:44px;border-radius:10px;border:0;padding:0 12px;background:#ffffff;color:#13201f;font-size:16px}
+.bar input[type=range]{width:140px;accent-color:var(--coral)}
+.hbtn{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.7);background:transparent;color:var(--tealink);font-weight:600;font-size:15px}
+.hbtn[aria-pressed=true]{background:#ffffff;color:#0f5257;border-color:#ffffff}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:12px 12px 0 0;background:transparent;color:var(--tealink);opacity:.8;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+</style>
+<header class="top">
+  <h1>英文家教｜從零基礎到精通</h1>
+  <p class="sub" id="sub">高頻單字課程</p>
+  <div class="bar">
+    <label>課次 <select id="lessonSel"></select></label>
+    <label>語速 <input type="range" id="rate" min="0.7" max="1.2" step="0.05" value="0.85"><span id="rateV">0.85×</span></label>
+    <label>聲音 <select id="voiceSel"><option value="">預設</option><option value="buttery">Buttery 溫潤</option><option value="airy">Airy 輕柔</option><option value="glassy">Glassy 清亮</option><option value="rounded">Rounded 圓潤</option></select></label><button class="hbtn" id="exLang" aria-pressed="false">講解：中文</button><button class="hbtn" id="zhAll" aria-pressed="false">隱藏中文</button><button class="hbtn" id="loopBtn" aria-pressed="false">循環播放：關</button><span class="tools"><span class="tl">工具</span><button class="hbtn" id="toolTrans" aria-pressed="false">翻譯</button><button class="hbtn" id="toolRev" aria-pressed="false">複習本</button><button class="hbtn" id="toolProg" aria-pressed="false">進度與程度</button><a class="hbtn" id="docLink" target="_blank" rel="noopener" hidden>本課講義 ↗</a></span><span id="ttsNote" style="font-size:13px;opacity:.85"></span>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-m="srs" aria-selected="false">0 今日複習 <span id="srsBadge"></span><span class="ck"></span></button>
+    <button role="tab" data-m="words" aria-selected="true">1 單字<span class="ck"></span></button>
+    <button role="tab" data-m="read" aria-selected="false">2 導讀<span class="ck"></span></button>
+    <button role="tab" data-m="grammar" aria-selected="false">3 文法<span class="ck"></span></button>
+    <button role="tab" data-m="practice" aria-selected="false">4 拼字聽力<span class="ck"></span></button>
+    <button role="tab" data-m="shadow" aria-selected="false">5 跟讀<span class="ck"></span></button>
+    <button role="tab" data-m="drill" aria-selected="false">6 句型操練<span class="ck"></span></button>
+    <button role="tab" data-m="talk" aria-selected="false">7 口說家教<span class="ck"></span></button>
+    <button role="tab" data-m="toeic" aria-selected="false">8 多益模擬<span class="ck"></span></button>
+  </div>
+</header>
+
+<style>
+main{padding:22px max(4vw,16px) 56px;max-width:1100px;margin:0 auto}
+.stage{background:var(--sand);border-radius:18px;padding:clamp(18px,3vw,32px);display:grid;gap:14px}
+.stage .tag{font-size:13px;color:var(--mute);font-weight:600}
+.stage .en{font-size:clamp(22px,3.4vw,32px);line-height:1.3;font-weight:600;text-wrap:balance}
+.stage .zh{font-size:17px;color:var(--mute)}
+.note{border-left:4px solid var(--coral);padding:6px 12px;background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--teal);background:var(--bg);font-weight:600;display:inline-flex;gap:8px;align-items:center}
+.btn.main{background:var(--teal);color:var(--tealink);border-color:var(--teal)}
+.btn.talk{background:var(--coral);border-color:var(--coral);color:#1a0f0b}
+.btn.on{box-shadow:0 0 0 4px color-mix(in srgb,var(--coral) 35%,transparent)}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn svg{width:18px;height:18px}
+.hint{font-size:14px;color:var(--mute)}
+.result{font-size:20px;line-height:1.6}
+.result .ok{color:var(--ok);font-weight:600}.result .miss{color:var(--miss);text-decoration:underline wavy;font-weight:600}
+.score{font-size:40px;font-weight:700;line-height:1}
+.list{margin-top:22px;display:grid;gap:6px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);text-align:left;width:100%}
+.row.cur{border-color:var(--teal);box-shadow:inset 4px 0 0 var(--teal)}
+.row .n{font-size:13px;color:var(--mute);min-width:2.2em;padding-top:3px}
+.row .t{font-size:17px}.row .s{font-size:14px;color:var(--mute)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:22px}
+.wcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);text-align:left;display:grid;gap:2px}
+.wcard b{font-size:20px}.wcard .ipa{color:var(--mute);font-size:14px}.wcard .ex{font-size:14px}
+.wcard.cur{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral)}
+textarea{width:100%;min-height:96px;border-radius:12px;border:1px solid var(--line);padding:12px;font-size:16px;background:var(--bg)}
+.fb{display:grid;gap:10px;background:var(--bg);border-radius:14px;padding:14px 16px;border:1px solid var(--line)}
+.fb h3{margin:0;font-size:15px;color:var(--mute)}
+.fb p{margin:0}
+body.nozh .zh,body.nozh .s,body.nozh .wzh,body.nozh .tip{display:none!important}
+.alts{display:grid;gap:8px}
+.alt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:var(--bg);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.alt .ae{font-size:18px;font-weight:600}.alt .az{font-size:14px;color:var(--mute)}
+.ibtn{width:44px;height:44px;border-radius:50%;border:2px solid var(--teal);background:var(--bg);display:grid;place-items:center}.ibtn svg{width:18px;height:18px}
+.cue{display:inline-flex;align-self:start;gap:8px;align-items:center;background:var(--coral);color:#1a0f0b;border-radius:999px;padding:6px 16px;font-weight:700;font-size:18px}
+.ansbox{border:2px dashed var(--teal);border-radius:14px;padding:10px 14px;background:var(--bg)}
+.rv{display:grid;gap:10px;margin-top:22px}.rv h2{font-size:20px;margin:18px 0 4px}.rv h3{font-size:15px;color:var(--mute);margin:8px 0 0}
+.rvi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);display:grid;gap:6px}
+.rvi .q{font-weight:600}.rvi p{margin:0}
+.pat{font-family:Inter,monospace;font-size:clamp(18px,2.6vw,22px);font-weight:700;background:var(--bg);border-radius:12px;padding:10px 14px;border:2px solid var(--teal)}
+.ex{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.ex.cur .ae{color:var(--teal)}
+.wrong{color:var(--miss);text-decoration:line-through}.right{color:var(--ok);font-weight:700}
+.card{background:var(--bg);border-radius:18px;border:2px solid var(--teal);padding:clamp(18px,4vw,36px);display:grid;gap:10px;text-align:center}
+.card .big{font-size:clamp(34px,7vw,56px);font-weight:700;line-height:1.1}
+.rate4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rate4 .btn{justify-content:center;padding:0 8px}
+.rate4 small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.r0{border-color:var(--miss)!important}.r3{border-color:var(--ok)!important}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:90px}.bars div{background:var(--teal);border-radius:6px 6px 0 0;min-height:3px;position:relative}.bars span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:12px}
+.blab{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mute);text-align:center}
+#srsBadge{display:inline-block;min-width:22px;border-radius:999px;background:var(--coral);color:#1a0f0b;font-size:12px;padding:0 6px;line-height:20px}#srsBadge:empty{display:none}
+@media(max-width:520px){.rate4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.trout{display:grid;gap:10px}.trbig{font-size:clamp(20px,3vw,26px);font-weight:600;line-height:1.4;white-space:pre-wrap}
+.kw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}.kw b{font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--teal);background:var(--bg);font-weight:600}.seg button[aria-pressed=true]{background:var(--teal);color:var(--tealink)}
+.spin{font:600 clamp(22px,4vw,30px)/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-align:center;width:100%;border-radius:14px;border:2px solid var(--line);padding:12px;background:var(--bg)}
+.spin:focus{border-color:var(--teal)}.pat2{font:600 22px/1.4 Inter,monospace;letter-spacing:.25em;color:var(--mute)}
+.lt{display:inline-block;min-width:.8em}.lt.ok{color:var(--ok)}.lt.bad{color:var(--miss);text-decoration:underline}
+.opt{display:grid;gap:8px}.opt button{min-height:52px;text-align:left;padding:10px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:17px}
+.opt button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}.opt button.bad{border-color:var(--miss);background:color-mix(in srgb,var(--miss) 10%,var(--bg))}
+.ck:not(:empty){margin-left:6px;color:var(--ok);font-weight:800}.tabs button[aria-selected=false] .ck:not(:empty){color:#9fe3c4}
+.tsep{flex:none;width:2px;margin:10px 6px;background:var(--tealink);opacity:.35;border-radius:2px}
+#stepNav:not(:empty){margin-top:24px;padding:18px;border-radius:18px;border:2px dashed var(--line);display:grid;gap:12px}
+#stepNav .sn-h{font-weight:700}#stepNav .sn-d{display:flex;gap:6px;flex-wrap:wrap}#stepNav .sn-d span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card,#f4efe6);color:var(--mute)}
+#stepNav .sn-d span.on{background:var(--teal);color:var(--tealink)}#stepNav .sn-d span.ok{color:var(--ok)}
+.tools{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;padding-left:10px;border-left:2px solid rgba(255,255,255,.35)}.tools .tl{font-size:13px;opacity:.8}
+a.hbtn{display:inline-flex;align-items:center;text-decoration:none}
+.stg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.stg div{padding:10px 8px;border-radius:12px;border:2px solid var(--line);font-size:13px;line-height:1.35;background:var(--bg)}.stg div.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,var(--bg))}.stg div.past{opacity:.65}.stg b{display:block;font-size:16px}
+.pbar{height:12px;border-radius:999px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:var(--teal)}
+.ptab{width:100%;border-collapse:collapse;font-size:14px}.ptab th,.ptab td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}.ptab th:first-child,.ptab td:first-child{text-align:left}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.kpi div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}.kpi b{display:block;font-size:24px}
+.tq{margin-top:14px}.tq .q{font-weight:600;margin:0 0 8px}.texp{margin-top:8px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--teal) 8%,var(--bg));font-size:15px}
+.tdoc{white-space:pre-wrap;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);font-size:16px;line-height:1.6;margin-top:10px}.tdoc h3{margin:0 0 6px;font-size:16px}
+.tsvg{border-radius:14px;overflow:hidden;border:1px solid var(--line);max-width:560px;margin:8px auto}.tsvg svg,.tsvg img{display:block;width:100%;height:auto}
+.blank{display:inline-block;min-width:3.2em;border-bottom:2px solid var(--teal);text-align:center;font-weight:700}
+.trn{margin-top:12px}.trn p{margin:4px 0}
+.wdone{text-align:center}.wdone.ok{border-color:var(--ok)}.wdone.bad{border-color:var(--miss)}.wbig{font:800 clamp(30px,7vw,44px)/1.15 Inter,system-ui,sans-serif;letter-spacing:.03em}.wex{margin:10px 0 6px;font-size:17px}
+.spin.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--bg));color:var(--ok)}.spin.bad{border-color:var(--miss);background:color-mix(in srgb,var(--miss) 8%,var(--bg))}
+.fb.sok{border-left:5px solid var(--ok)}.fb.sbad{border-left:5px solid var(--miss)}.srow{font:700 24px/1.6 Inter,monospace;letter-spacing:.08em;margin:4px 0}.srow .hint{font:400 14px/1 system-ui;letter-spacing:0;margin-right:6px}
+.lt.del{text-decoration:line-through}.lt.fixl{text-decoration:underline;text-decoration-thickness:3px}
+.csent{text-align:center}.csline{display:block;margin:0;font-size:clamp(20px,4vw,26px);line-height:1.7}.csline span{display:inline}.cblank{letter-spacing:.2em;margin:0 4px;color:var(--mute)}.cfill{font-weight:800;padding:0 4px;border-bottom:3px solid}.cfill.ok{color:var(--ok)}.cfill.bad{color:var(--miss)}
+.wd{border-radius:4px;cursor:pointer}.wd:hover{background:color-mix(in srgb,var(--teal) 16%,transparent);text-decoration:underline dotted;text-underline-offset:3px}
+.wpop{position:fixed;z-index:60;width:min(300px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:2px solid var(--teal);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none;display:grid;gap:2px;text-align:left;font-size:15px;line-height:1.5}
+.wpop b{font-size:22px}.wpop .ipa{color:var(--mute);font-size:14px}.wpop .exz{color:var(--mute);font-size:14px}
+.paste{margin-top:28px}
+.paste summary{cursor:pointer;color:var(--mute);font-size:14px}
+</style>
+<main>
+  <section class="stage" id="stage" aria-live="polite"></section>
+  <div id="below"></div>
+  <nav id="stepNav" aria-label="學習步驟"></nav>
+  <details class="paste">
+    <summary>練別的文章：貼上任何英文段落來導讀跟讀</summary>
+    <textarea id="pasteBox" placeholder="把英文段落貼在這裡，例如工作上的 email 或新聞"></textarea>
+    <p><button class="btn" id="pasteGo">用這段文字練習</button></p>
+  </details>
+</main>
+
+<script>
+window.PRE={"explained": {"1:0": "意思：我是 Ken，我來自台灣。\n文法：am 是 be 動詞，要和主詞 I 搭配；and 連接兩個句子；from 表示「來自」。\n發音：am 在句中常弱讀成 /əm/，和 I 連在一起像「ai-um」，note the 'm' 要輕輕閉唇。", "1:0:en": "Meaning: The speaker says their name is Ken. They say they come from Taiwan.\nGrammar: \"I am\" is used for name and place. \"From\" shows where you come from, and \"and\" joins two ideas.\nPronunciation: In \"I am,\" the \"am\" is weak, so it sounds like \"uh-m\" with a short vowel. Say \"from\" as /frəm/, not /frɒm/.", "1:1": "意思：這是我在台北一間新公司的第一週。\n文法：This is 是「這是」；my first week 是「我的第一週」；at a new company 是「在一間新公司」，in Taipei 說明公司位於台北。\n發音：at a new 要連讀，at 的 t 輕輕帶過，聽起來像「æ-tə-nu」，重音落在 new 和 Taipei 的第一個音節。", "1:1:en": "Meaning: This means you started a new job in Taipei. It is your first week there.\n\nGrammar: \"This is\" introduces a fact now. Use \"a\" before \"new\" because \"new\" starts with a consonant sound. Use \"in\" before a city name.\n\nPronunciation: Say \"a\" in \"at a new\" as a weak sound, /ə/. It sounds like \"uh,\" so say /æt ə nuː/.", "1:10": "意思：她是經理，這週她會幫我。\n文法：will + 原形動詞 表示未來「會…」；this week 前面不用加介系詞。\n發音：manager 重音在第一音節 MAN-a-ger；she will 口語常縮成 she'll。", "1:10:en": "Meaning: Amy is a manager, and she will support me this week.\nGrammar: 'will' + base verb talks about the future. No preposition before 'this week'.\nPronunciation: Stress the first part: MAN-a-ger. 'she will' often becomes 'she'll'.", "1:11": "意思：開完會後，Amy 給我一杯加牛奶的咖啡。\n文法：give + 人 + 東西 是「給某人某物」；Amy 是單數，所以 give 加 s；a cup of 是「一杯」。\n發音：a cup of 連成 /ə kʌ pəv/，coffee 重音在第一音節。", "1:11:en": "Meaning: When the meeting ends, Amy hands me a coffee with milk.\nGrammar: 'give' + person + thing. 'Amy' is one person, so 'gives'. 'a cup of' = one cup.\nPronunciation: Link 'a cup of': /ə kʌ pəv/.", "1:12": "意思：她問：「你想要哪張桌子？」\n文法：Which + 名詞 是「哪一個…」；Would you like…? 是禮貌地問「你想要…」。\n發音：would you 連成 /wʊ dʒu/，問句結尾語調往下。", "1:12:en": "Meaning: Amy asks which desk I want.\nGrammar: 'Which' + noun asks you to choose. 'Would you like...?' is a polite way to ask.\nPronunciation: 'would you' sounds like /wʊ dʒu/.", "1:13": "意思：有兩張桌子。\n文法：There are + 複數名詞；desk 的複數是 desks。\n發音：desks 結尾 /sks/ 要唸完整，不要只唸成 /dɛs/。", "1:13:en": "Meaning: Two desks are free.\nGrammar: 'There are' + a plural noun. The plural of 'desk' is 'desks'.\nPronunciation: Say all of /sks/ at the end of 'desks'.", "1:14": "意思：一張在窗邊，一張在門附近。\n文法：by the window 是「在窗邊」，near the door 是「在門附近」；第二張也可以說 the other。\n發音：one is 連成 /wʌ nɪz/；window 重音在第一音節。", "1:14:en": "Meaning: One desk is next to the window; the other is close to the door.\nGrammar: 'by' means 'next to'; 'near' means 'close to'. You can also say 'the other'.\nPronunciation: Link 'one is': /wʌ nɪz/.", "1:15": "意思：我說：「我想要窗邊那張。」\n文法：I would like 是禮貌地說「我想要」，口語常縮成 I'd like；the one 代替前面說過的 desk。\n發音：I'd like 唸 /aɪd laɪk/，the 弱讀 /ðə/。", "1:15:en": "Meaning: I choose the desk by the window.\nGrammar: 'I would like' is polite. 'the one' means 'the desk', so we do not repeat the noun.\nPronunciation: In fast speech, say 'I'd like': /aɪd laɪk/.", "1:16": "意思：這是件小事，但我覺得很開心。\n文法：feel + 形容詞 表示「感覺…」；It is 口語常縮成 It's。\n發音：thing 的 th 是無聲 /θ/，舌尖要露出來。", "1:16:en": "Meaning: It is not a big thing, but it makes me happy.\nGrammar: 'feel' + adjective: feel happy, feel tired. 'It is' often becomes 'It's'.\nPronunciation: 'thing' starts with /θ/. Put your tongue between your teeth.", "1:17": "意思：我一整天都在閱讀公司和產品的資料。\n文法：read about 是「閱讀關於…」；its 是「它的」，不是 it's（it is）。\n發音：read 這裡是現在式 /rid/；products 重音在第一音節。", "1:17:en": "Meaning: I spend the whole day reading about the company and what it sells.\nGrammar: 'its' means 'belonging to it'. It is not 'it's' (it is).\nPronunciation: Here 'read' is present tense: /rid/.", "1:18": "意思：新資訊很多。\n文法：a lot of 是「很多」；information 是不可數名詞，不能加 s。\n發音：a lot of 連成 /ə lɑ təv/，美式的 t 像輕輕的 d。", "1:18:en": "Meaning: There is a lot to learn.\nGrammar: 'information' has no plural. Never say 'informations'.\nPronunciation: Link 'a lot of': /ə lɑ təv/. The American t sounds like a soft d.", "1:19": "意思：下午六點我回家。\n文法：go home 不加 to（home 在這裡當副詞）；幾點用 at。\n發音：p.m. 唸 /ˌpi ˈɛm/，go home 兩個字都要清楚。", "1:19:en": "Meaning: I leave work and go home at six in the evening.\nGrammar: Say 'go home', not 'go to home'. Use 'at' for clock times.\nPronunciation: Say 'p.m.' as /ˌpi ˈɛm/.", "1:2": "意思：我搭公車去上班。\n文法：表示交通方式用 by + 名詞，中間不加 a 或 the，例如 by bus、by train。\n發音：to 要弱讀成 /tə/，輕輕帶過，重音放在 bus 上。", "1:2:en": "Meaning: I take the bus to my job.\nGrammar: Use 'by' + transport with no 'the': by bus, by car, by train.\nPronunciation: 'to' is weak: /tə/. Stress 'bus'.", "1:20": "意思：我很累，但我想我會喜歡這裡。\n文法：I think + 句子 表示「我覺得…」；will like 表示未來會喜歡。\n發音：think 是無聲 /θ/，不要唸成 sink；I will 口語常縮成 I'll。", "1:20:en": "Meaning: I feel tired, but I believe I will enjoy this job.\nGrammar: 'I think' + a sentence gives your opinion. 'will like' talks about the future.\nPronunciation: 'think' starts with /θ/, not /s/. 'I will' often becomes 'I'll'.", "1:21": "意思：他們都是好人，我想為他們好好表現。\n文法：want to + 原形動詞 是「想要做…」；do a good job 是「做得好」；them 是 they 的受格。\n發音：want to 口語常唸成 wanna；them 弱讀成 /ðəm/。", "1:21:en": "Meaning: My coworkers are kind, and I want to work well for them.\nGrammar: 'want to' + base verb. 'do a good job' means 'work well'. 'them' is the object form of 'they'.\nPronunciation: 'want to' often sounds like 'wanna'. 'them' is weak: /ðəm/.", "1:3": "意思：公車不快，但很便宜，所以我每天都搭。\n文法：but 表示轉折「但是」，so 表示結果「所以」；take 在這裡是「搭乘」。\n發音：but it is 連成 /bʌ tɪ tɪz/，take it 連成 /teɪ kɪt/。", "1:3:en": "Meaning: The bus is slow but cheap, so I use it every day.\nGrammar: 'but' shows a contrast; 'so' shows a result. 'take' here means 'ride'.\nPronunciation: Link 'but it is': /bʌ tɪ tɪz/.", "1:4": "意思：早上九點，我跟團隊開會。\n文法：幾點用 at；have a meeting 是「開會」；with my team 是「和我的團隊」。\n發音：have a 連成 /hæ və/，meeting 的 t 輕輕帶過。", "1:4:en": "Meaning: My team and I meet at nine in the morning.\nGrammar: Use 'at' for clock times. 'have a meeting' means 'meet'.\nPronunciation: Link 'have a': /hæ və/.", "1:5": "意思：團隊有六個人。\n文法：There are + 複數名詞 表示「有…」；在團隊裡用 on the team。\n發音：There are 常連成 /ðɛr ɚ/，six 結尾 /ks/ 要清楚。", "1:5:en": "Meaning: The team has six people.\nGrammar: 'There are' + a plural noun says that something exists. We say 'on the team'.\nPronunciation: Say the /ks/ at the end of 'six' clearly.", "1:6": "意思：我們討論今年的計畫。\n文法：talk about + 事情 是「談論…」；主詞 We 後面的動詞不加 s。\n發音：talk 的 l 不發音 /tɔk/；for 弱讀成 /fɚ/。", "1:6:en": "Meaning: We discuss our plans for this year.\nGrammar: 'talk about' + a topic. With 'we', the verb has no -s.\nPronunciation: The l in 'talk' is silent: /tɔk/. 'for' is weak: /fɚ/.", "1:7": "意思：我的老闆是個親切的人。\n文法：My boss 是單數，用 is；形容詞放在名詞前面：a kind man。\n發音：kind 的 i 唸 /aɪ/，重音在 kind 和 man。", "1:7:en": "Meaning: My boss is a nice person.\nGrammar: 'My boss' is one person, so use 'is'. The adjective goes before the noun: a kind man.\nPronunciation: Stress 'kind' and 'man'. 'kind' has /aɪ/.", "1:8": "意思：他說：「如果你有問題，可以問我或問她。」\n文法：If 開頭表示條件「如果…」；can + 原形動詞 表示「可以」；動詞後面用 me、her（受格）。\n發音：can 弱讀成 /kən/；ask her 的 h 不唸，連成 /æs kɚ/。", "1:8:en": "Meaning: The boss says I can ask him or Amy any question.\nGrammar: 'If' gives a condition. 'can' + base verb. After a verb, use 'me' and 'her'.\nPronunciation: 'can' is weak: /kən/. In 'ask her', the h is often dropped: /æs kɚ/.", "1:9": "意思：他指向 Amy。\n文法：主詞 He 是第三人稱單數，point 要加 s；point to + 人 是「指著某人」。\n發音：points 結尾 /nts/ 要唸出來，to 弱讀 /tə/。", "1:9:en": "Meaning: He shows us Amy with his finger.\nGrammar: 'He' is one person, so the verb takes -s: points. 'point to' + a person.\nPronunciation: Say the end of 'points' clearly: /nts/."}, "alts": {}};
+(function(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function makeDict(){if(!SR)return null;let F=()=>{},P=()=>{},S=()=>{},rec=null,want=false;
+return {onFinal(cb){F=cb},onPartial(cb){P=cb},onState(cb){S=cb},
+start(){try{want=true;rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=true;
+rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)F({text:r[0].transcript.trim()});else interim+=r[0].transcript}if(interim)P({text:interim.trim()})};
+rec.onstart=()=>S({state:'listening'});rec.onend=()=>{want=false;S({state:'idle'})};rec.onerror=()=>{};rec.start()}catch(e){S({state:'idle'})}return Promise.resolve()},
+stop(){want=false;try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}}
+window.claude={use:name=>Promise.resolve(name==='dictation'?makeDict():null)};
+})();
+</script>
+<script>
+const LESSONS=[
+{"n": 1, "date": "2026-12-09", "range": "1–40", "title": "My First Week at Work", "cloze": [["I {go} to work by bus.", "我搭公車上班。"], ["She {goes} to work by bus.", "她搭公車上班。"], ["They {go} to work by train.", "他們搭火車上班。"], ["My desk is {by} the window.", "我的桌子在窗戶旁邊。"], ["His desk is {by} the door.", "他的桌子在門旁邊。"], ["There {is} a cup on my desk.", "我的桌上有一個杯子。"], ["There {are} two cups on my desk.", "我的桌上有兩個杯子。"], ["The meeting is {on} Monday.", "會議在星期一。"], ["The meeting is {at} ten.", "會議在十點。"], ["I {have} a new job.", "我有一份新工作。"], ["She {has} a new job.", "她有一份新工作。"], ["I work {with} Tom.", "我和 Tom 一起工作。"], ["She is {from} Taiwan.", "她來自台灣。"], ["{Can} you help me?", "你可以幫我嗎？"], ["I {will} call you later.", "我晚點會打給你。"]], "words": [["the", "/ðə/", "art. 這個；那個（定冠詞）", "the first time", "第一次"], ["be", "/bi/", "v. 是；在；存在", "I want to be a doctor.", "我想成為醫生。"], ["and", "/ænd/", "conj. 和；而且", "you and me", "你和我"], ["of", "/ʌv/", "prep. …的；屬於", "a cup of coffee", "一杯咖啡"], ["to", "/tu/", "prep. 到；向；（不定詞符號）", "I go to work by bus.", "我搭公車去上班。"], ["a", "/ə/", "art. 一個（不定冠詞）", "a good idea", "一個好主意"], ["in", "/ɪn/", "prep. 在…裡面；在…期間", "in the morning", "在早上"], ["have", "/hæv/", "v. 有；吃；（完成式助動詞）", "I have two brothers.", "我有兩個兄弟。"], ["it", "/ɪt/", "pron. 它；這件事", "It is raining.", "正在下雨。"], ["you", "/ju/", "pron. 你；你們", "Thank you.", "謝謝你。"], ["he", "/hi/", "pron. 他", "He is my boss.", "他是我的老闆。"], ["for", "/fɔr/", "prep. 為了；給；持續（時間）", "This is for you.", "這是給你的。"], ["they", "/ðeɪ/", "pron. 他們；她們；它們", "They live in Taipei.", "他們住在台北。"], ["not", "/nɑt/", "adv. 不；沒有", "I'm not sure.", "我不確定。"], ["that", "/ðæt/", "pron./conj. 那個；（引導子句）", "I know that.", "我知道那件事。"], ["we", "/wi/", "pron. 我們", "We are a team.", "我們是一個團隊。"], ["on", "/ɔn/", "prep. 在…上面；關於", "on Monday", "在星期一"], ["with", "/wɪθ/", "prep. 和…一起；用", "coffee with milk", "加牛奶的咖啡"], ["this", "/ðɪs/", "pron. 這個", "this week", "這個星期"], ["I", "/aɪ/", "pron. 我", "I like it.", "我喜歡它。"], ["do", "/du/", "v. 做；（助動詞）", "do my homework", "做功課"], ["as", "/æz/", "conj./prep. 當…時；作為；如同", "as soon as possible", "盡快"], ["at", "/æt/", "prep. 在（地點/時間）", "at 9 a.m.", "在早上九點"], ["she", "/ʃi/", "pron. 她", "She is a teacher.", "她是老師。"], ["but", "/bʌt/", "conj. 但是", "It's cheap but good.", "它便宜但很好。"], ["from", "/frʌm/", "prep. 從；來自", "I'm from Taiwan.", "我來自台灣。"], ["by", "/baɪ/", "prep. 被；藉由；在…旁邊", "by email", "透過電子郵件"], ["will", "/wɪl/", "aux. 將會；n. 意志", "I will call you later.", "我晚點會打給你。"], ["or", "/ɔr/", "conj. 或者", "tea or coffee", "茶還是咖啡"], ["say", "/seɪ/", "v. 說", "What did he say?", "他說了什麼？"], ["go", "/goʊ/", "v. 去；走", "go home", "回家"], ["so", "/soʊ/", "adv./conj. 所以；如此", "It was late, so I went home.", "很晚了，所以我回家了。"], ["all", "/ɔl/", "adj./pron. 全部；所有", "all day", "一整天"], ["if", "/ɪf/", "conj. 如果", "If it rains, I'll stay home.", "如果下雨，我就待在家。"], ["one", "/wʌn/", "num./pron. 一；一個人", "one more time", "再一次"], ["would", "/wʊd/", "aux. 會；願意（will 的過去式）", "I would like a coffee.", "我想要一杯咖啡。"], ["about", "/əˈbaʊt/", "prep. 關於；adv. 大約", "talk about the plan", "談論這個計畫"], ["can", "/kæn/", "aux. 能夠；可以", "Can you help me?", "你可以幫我嗎？"], ["which", "/wɪʧ/", "pron. 哪一個；（關係代名詞）", "Which one do you want?", "你想要哪一個？"], ["there", "/ðɛr/", "adv. 那裡；（there is 有）", "There is a problem.", "有一個問題。"]], "paras": [[["I am Ken, and I am from Taiwan.", "我是 Ken，來自台灣。", "from 在句中弱讀成 /frəm/，聽起來很輕。", [["My name is Ken. I come from Taiwan.", "我叫 Ken，我來自台灣。"], ["I'm Ken, and I'm Taiwanese.", "我是 Ken，我是台灣人。（口語，用縮寫）"]], "In a sentence, 'from' is weak: /frəm/. Say it quickly and softly."], ["This is my first week at a new company in Taipei.", "這是我在台北一家新公司上班的第一週。", "first week：first 的 t 幾乎不唸，直接接 week。", [["I just started at a new company in Taipei this week.", "我這週剛到台北一家新公司上班。"], ["It's my first week at my new job in Taipei.", "這是我在台北新工作的第一週。"]], "In 'first week', the t in 'first' almost disappears."], ["I go to work by bus.", "我搭公車上班。", "to 弱讀成 /tə/；by + 交通工具，中間不加 the。", [["I take the bus to work.", "我搭公車上班。（最常見的說法）"], ["I ride the bus to the office.", "我搭公車到辦公室。"]], "'to' is weak: /tə/. Use 'by' + transport with no 'the': by bus."], ["The bus is not fast, but it is cheap, so I take it every day.", "公車不快，但很便宜，所以我每天都搭。", "but it is 連起來唸：/bʌ tɪ tɪz/。", [["The bus is slow but cheap, so I use it every day.", "公車很慢但便宜，所以我每天搭。"], ["It isn't fast, but it doesn't cost much, so I take it daily.", "它不快，但不貴，所以我每天搭。"]], "Link 'but it is' together: /bʌ tɪ tɪz/."]], [["At 9 a.m., I have a meeting with my team.", "早上九點，我跟團隊開會。", "have a 連成 /hæ və/。", [["I meet with my team at nine in the morning.", "我早上九點跟團隊開會。"], ["My team has a meeting at 9 a.m.", "我們團隊早上九點開會。"]], "'have a' links together: /hæ və/."], ["There are six people on the team.", "團隊有六個人。", "There are 表示「有…」。", [["The team has six people.", "團隊有六個人。"], ["Six of us work on the team.", "我們團隊有六個人。（從「我們」的角度說）"]], "Use 'There are' to say something exists: There are six people."], ["We talk about our plan for the year.", "我們討論今年的計畫。", "talk 的 l 不發音：/tɔk/；for 弱讀成 /fɚ/。", [["We discuss this year's plan.", "我們討論今年的計畫。（discuss 後面不加 about）"], ["We go over our plans for the year.", "我們一起檢視今年的計畫。（口語）"]], "The l in 'talk' is silent: /tɔk/. 'for' is weak: /fɚ/."], ["My boss is a kind man.", "我的老闆是個親切的人。", "", [["My boss is very nice.", "我的老闆人很好。"], ["My manager is a friendly person.", "我的主管是個友善的人。"]], ""], ["He says, \"If you have a question, you can ask me or ask her.\"", "他說：「如果你有問題，可以問我或問她。」", "can 弱讀成 /kən/；ask her 的 h 不唸，連成 /æs kɚ/。", [["He tells me, \"Just ask me or her if you have any questions.\"", "他跟我說：「有問題就問我或問她。」"], ["He says, \"Feel free to ask me or her anything.\"", "他說：「有任何問題都可以問我或她。」（更熱情的語氣）"]], "'can' is weak: /kən/. In 'ask her', the h is often dropped: /æs kɚ/."], ["He points to Amy.", "他指向 Amy。", "", [["He points at Amy.", "他指著 Amy。"], ["He shows me who Amy is.", "他告訴我誰是 Amy。"]], ""], ["She is a manager, and she will help me this week.", "她是經理，這週她會幫我。", "manager 重音在第一音節：MAN-a-ger。", [["She's a manager, and she'll help me out this week.", "她是經理，這週她會幫我。（口語，help out 幫忙）"], ["Amy is a manager who will support me this week.", "Amy 是經理，這週會協助我。（較正式）"]], "Stress the first part: MAN-a-ger."]], [["After the meeting, Amy gives me a cup of coffee with milk.", "開完會後，Amy 給我一杯加牛奶的咖啡。", "a cup of 連成 /ə kʌ pəv/。", [["After the meeting, Amy brings me a coffee with milk.", "開完會，Amy 拿了一杯加牛奶的咖啡給我。"], ["When the meeting ends, Amy gets me a latte.", "會議結束時，Amy 幫我拿了一杯拿鐵。"]], "'a cup of' links together: /ə kʌ pəv/."], ["\"Which desk would you like?\" she asks.", "她問：「你想要哪張桌子？」", "would you 連成 /wʊ dʒu/；Would you like…? 是禮貌的問法。", [["\"Which desk do you want?\" she asks.", "她問：「你要哪張桌子？」（比較直接）"], ["She asks me, \"Which desk do you prefer?\"", "她問我：「你比較喜歡哪張桌子？」"]], "'would you' sounds like /wʊ dʒu/. 'Would you like…?' is a polite question."], ["There are two desks.", "有兩張桌子。", "desks 結尾 /sks/ 要唸完整。", [["There are two desks to choose from.", "有兩張桌子可以選。"], ["Two desks are free.", "有兩張空桌子。"]], "Say the end of 'desks' clearly: /sks/."], ["One is by the window, and one is near the door.", "一張在窗邊，一張在門附近。", "one is 連成 /wʌ nɪz/。", [["One is next to the window, and the other is near the door.", "一張在窗戶旁，另一張在門附近。（兩者之一用 the other）"], ["One desk is by the window; the other is by the door.", "一張在窗邊，另一張在門邊。"]], "'one is' links together: /wʌ nɪz/."], ["I say, \"I would like the one by the window.\"", "我說：「我想要窗邊那張。」", "I would like = I'd like，口語常縮寫。", [["I say, \"I'd like the one by the window.\"", "我說：「我想要窗邊那張。」（I'd = I would）"], ["I say, \"The window one, please.\"", "我說：「請給我窗邊那張。」（口語簡短說法）"]], "In everyday speech, 'I would like' becomes 'I'd like'."], ["It is a small thing, but I feel happy.", "這是件小事，但我覺得很開心。", "thing 的 th 是無聲 /θ/，舌尖要露出來。", [["It's a little thing, but it makes me happy.", "這是小事，但讓我很開心。"], ["It's not a big deal, but I'm happy.", "這不是什麼大事，但我很開心。（口語）"]], "'thing' starts with a voiceless th /θ/. Put your tongue between your teeth."]], [["All day, I read about the company and its products.", "我一整天都在閱讀關於公司和產品的資料。", "read 這裡是現在式，唸 /rid/。", [["I spend the whole day reading about the company and its products.", "我花一整天閱讀公司和產品的資料。"], ["All day long, I learn about the company and what it sells.", "我一整天都在了解公司和它賣的東西。"]], "Here 'read' is present tense: /rid/."], ["It is a lot of new information.", "新資訊很多。", "a lot of 連成 /ə lɑ təv/，美式的 t 像輕輕的 d。", [["There's so much new information.", "新資訊好多。"], ["That's a lot to learn.", "要學的東西很多。（口語）"]], "'a lot of' links together: /ə lɑ təv/. The American t sounds like a soft d."], ["At 6 p.m., I go home.", "下午六點我回家。", "", [["I leave work at six.", "我六點下班。"], ["At six in the evening, I head home.", "晚上六點我回家。（head home 口語：動身回家）"]], ""], ["I am tired, but I think I will like it here.", "我很累，但我想我會喜歡這裡。", "think 是無聲 /θ/，不要唸成 sink。", [["I'm tired, but I think I'll enjoy working here.", "我很累，但我想我會喜歡在這裡工作。"], ["I'm exhausted, but I think this place is right for me.", "我累壞了，但我覺得這裡適合我。"]], "'think' starts with /θ/. Don't say 'sink'."], ["They are good people, and I want to do a good job for them.", "他們都是好人，我想為他們好好表現。", "want to 口語常唸成 wanna；them 弱讀成 /ðəm/。", [["They're nice people, and I want to do my best for them.", "他們人很好，我想為他們盡全力。"], ["The people here are great, and I want to work hard for them.", "這裡的人很棒，我想為他們努力工作。"]], "'want to' often sounds like 'wanna'. 'them' is weak: /ðəm/."]]], "shadow": [2, 3, 8, 12, 14, 20], "questions": ["Where are you from, and how do you go to work?", "Tell me about your team at work. Who is your boss?", "Do you like coffee or tea? Which one would you like now?"], "drills": [{"t": "sub", "base": "I go to work by bus.", "cue": "car", "ans": "I go to work by car.", "zh": "我開車上班。"}, {"t": "sub", "base": "I go to work by car.", "cue": "train", "ans": "I go to work by train.", "zh": "我搭火車上班。"}, {"t": "sub", "base": "There are six people on the team.", "cue": "ten", "ans": "There are ten people on the team.", "zh": "團隊有十個人。"}, {"t": "sub", "base": "Which desk would you like?", "cue": "coffee", "ans": "Which coffee would you like?", "zh": "你想要哪一種咖啡？"}, {"t": "trans", "base": "I have a meeting today.", "cue": "she", "ans": "She has a meeting today.", "zh": "她今天有個會。"}, {"t": "trans", "base": "I go home at 6 p.m.", "cue": "he", "ans": "He goes home at 6 p.m.", "zh": "他下午六點回家。"}, {"t": "trans", "base": "We work in Taipei.", "cue": "he", "ans": "He works in Taipei.", "zh": "他在台北工作。"}, {"t": "trans", "base": "The bus is fast.", "cue": "not", "ans": "The bus is not fast.", "zh": "公車不快。"}, {"t": "trans", "base": "They are at the office.", "cue": "not", "ans": "They are not at the office.", "zh": "他們不在辦公室。"}, {"t": "trans", "base": "He will come to the party.", "cue": "not", "ans": "He will not come to the party.", "zh": "他不會來派對。"}, {"t": "trans", "base": "She is a nurse.", "cue": "question", "ans": "Is she a nurse?", "zh": "她是護理師嗎？"}, {"t": "trans", "base": "You live in Tainan.", "cue": "question", "ans": "Do you live in Tainan?", "zh": "你住在台南嗎？"}, {"t": "trans", "base": "He has a dog.", "cue": "question", "ans": "Does he have a dog?", "zh": "他有養狗嗎？"}, {"t": "trans", "base": "Are they from Japan?", "cue": "affirm", "ans": "They are from Japan.", "zh": "他們來自日本。"}, {"t": "trans", "base": "Does she like tea?", "cue": "affirm", "ans": "She likes tea.", "zh": "她喜歡茶。"}, {"t": "trans", "base": "Can he swim?", "cue": "affirm", "ans": "He can swim.", "zh": "他會游泳。"}, {"t": "exp", "base": "I have a meeting.", "cue": "with my team", "ans": "I have a meeting with my team.", "zh": "我跟團隊有個會。"}, {"t": "exp", "base": "I have a meeting with my team.", "cue": "at 9 a.m.", "ans": "I have a meeting with my team at 9 a.m.", "zh": "我早上九點跟團隊有個會。"}, {"t": "resp", "base": "How do you go to work?", "cue": "by bus", "ans": "I go to work by bus.", "zh": "我搭公車上班。"}, {"t": "resp", "base": "Where are you from?", "cue": "Taiwan", "ans": "I am from Taiwan.", "zh": "我來自台灣。"}, {"t": "resp", "base": "Which desk would you like?", "cue": "the one by the window", "ans": "I would like the one by the window.", "zh": "我想要窗邊那張。"}], "grammar": [{"title": "be 動詞：am / is / are", "explain": "be 動詞要跟著主詞變：I 用 am；he、she、it 和單數名詞用 is；we、you、they 和複數名詞用 are。說「我是…、他在…、我們很…」時都需要它。", "pattern": "I am ／ He・She・It is ／ We・You・They are", "ex": [["I am from Taiwan.", "我來自台灣。"], ["She is a manager.", "她是經理。"], ["They are good people.", "他們是好人。"]], "wrong": ["I from Taiwan.", "I am from Taiwan.", "中文說「我來自台灣」沒有「是」，英文句子還是要有 be 動詞。"]}, {"title": "現在簡單式：他、她、它 的動詞要加 s", "explain": "說習慣或固定的事用現在簡單式。主詞是 he、she、it 或一個人（Amy、my boss）時，動詞要加 -s 或 -es；have 要變成 has，go 變成 goes。", "pattern": "I go ／ He goes ・ I have ／ She has", "ex": [["He points to Amy.", "他指向 Amy。"], ["Amy gives me a cup of coffee.", "Amy 給我一杯咖啡。"], ["My boss has a meeting at 9 a.m.", "我老闆早上九點有個會。"]], "wrong": ["He go to work by bus.", "He goes to work by bus.", "主詞是 he，go 要變成 goes。"]}, {"title": "There is / There are：表示「有」", "explain": "要說「某個地方有某樣東西」，用 There is（一個）或 There are（兩個以上），不要直接用 have。", "pattern": "There is + 一個 ／ There are + 多個", "ex": [["There is a problem.", "有一個問題。"], ["There are two desks.", "有兩張桌子。"], ["There are six people on the team.", "團隊有六個人。"]], "wrong": ["Have two desks.", "There are two desks.", "中文的「有」直翻成 have 是常見錯誤。"]}, {"title": "時間介系詞：at / on / in", "explain": "幾點用 at，星期幾和日期用 on，早上、月份、年份用 in。交通工具用 by，中間不加 the。", "pattern": "at 9 a.m. ・ on Monday ・ in the morning ・ by bus", "ex": [["The meeting is at 9 a.m.", "會議在早上九點。"], ["I see my team on Monday.", "我星期一跟團隊見面。"], ["I drink coffee in the morning.", "我早上喝咖啡。"], ["I go to work by bus.", "我搭公車上班。"]], "wrong": ["I have a meeting in 9 a.m.", "I have a meeting at 9 a.m.", "幾點幾分一律用 at。"]}]},
+/*NEXT_LESSON*/
+];
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>',stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5v14l9-7zM16 5h2v14h-2z"/></svg>',prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5v14l-9-7zM6 5h2v14H6z"/></svg>'};
+let tts=null,dict=null,ask=null,mode='words',L=null,cur=0,speaking=false,listening=false,heard='',auto=false;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('ngsl-tutor:'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('ngsl-tutor:'+k,JSON.stringify(v))}catch(e){}}};
+const rateEl=$('#rate');rateEl.value=store.get('rate',0.85);$('#rateV').textContent=(+rateEl.value).toFixed(2)+'×';
+rateEl.oninput=()=>{$('#rateV').textContent=(+rateEl.value).toFixed(2)+'×';store.set('rate',+rateEl.value);if(tts&&speaking)try{tts.setRate(+rateEl.value)}catch(e){}};
+const rate=()=>+rateEl.value;
+const sents=()=>L.paras.flat();
+function fillLessons(){$('#lessonSel').innerHTML=LESSONS.map((l,i)=>`<option value="${i}">第 ${esc(l.n)} 課（${esc(l.range)}）</option>`).join('')+(L&&L.custom?'<option value="custom" selected>自訂文章</option>':'')}
+function setLesson(i){L=LESSONS[i];cur=0;pQ=null;pAuto0={};store.set('lesson',i);{const g=stageOf(L.n);$('#sub').textContent=`第 ${L.n} 課・${L.title}・NGSL ${L.range}・課程程度 ${g.lv}（階段 ${g.i+1}／5）`};render()}
+$('#toolTrans').onclick=()=>openTool('trans');$('#toolProg').onclick=()=>openTool('prog');$('#toolRev').onclick=()=>openTool('review');
+$('#lessonSel').onchange=e=>{if(e.target.value!=='custom')setLesson(+e.target.value)};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{stopAll();mode=b.dataset.m;cur=0;revealed=false;if(mode==='srs'){srsQ=null;srsBack=false}document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));try{b.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}render()});
+
+let LANG='en-US';const voiceEl=$('#voiceSel');
+const BS=('speechSynthesis' in window)?window.speechSynthesis:null;let bVoices=[];
+const CL=[['','Claude 預設'],['buttery','Claude Buttery 溫潤'],['airy','Claude Airy 輕柔'],['glassy','Claude Glassy 清亮'],['rounded','Claude Rounded 圓潤']];
+function vScore(v){return(/en-US/i.test(v.lang)?10:0)+(/natural|neural|online/i.test(v.name)?6:0)+(/google us english|aria|jenny|guy|ava|samantha/i.test(v.name)?3:0)}
+let bAll=0,bErr='';
+function loadBVoices(){if(!BS)return;try{const all=BS.getVoices()||[];bAll=all.length;bVoices=all.filter(v=>/^en/i.test(v.lang||'')).sort((a,b)=>vScore(b)-vScore(a))}catch(e){bVoices=[];bErr=String(e&&e.message||e)}fillVoiceSel()}
+function fillVoiceSel(){let want=store.get('voice','');if(!store.get('preferB',false)&&bVoices.length){if(!want.startsWith('b:')){want='b:'+bVoices[0].voiceURI;store.set('voice',want)}store.set('preferB',true)}voiceEl.innerHTML=(bVoices.length?`<optgroup label="瀏覽器聲音（不限次數）">${bVoices.map(v=>`<option value="b:${esc(v.voiceURI)}">${esc(v.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\s*-\s*English.*$/,'').replace(/\s*Online \(Natural\)/,' 自然'))}${/en-US/i.test(v.lang)?'（美式）':'（'+esc(v.lang)+'）'}</option>`).join('')}</optgroup>`:`<optgroup label="瀏覽器聲音"><option disabled>${esc(!BS?'這個環境不支援瀏覽器發音':bErr?'讀取失敗：'+bErr:bAll?`電腦上只有非英文語音（${bAll} 個），沒有英文語音`:'找不到任何語音（可能還在載入）')}</option></optgroup>`);voiceEl.value=want;if(voiceEl.value!==want)voiceEl.value=(!tts&&bVoices.length)?'b:'+bVoices[0].voiceURI:''}
+const engine=()=>(voiceEl.value.startsWith('b:')||!tts)?'browser':'claude';
+const canSpeak=()=>!!tts||bVoices.length>0;
+let spkIdx=null;const CV=['buttery','airy','glassy','rounded'];
+function spkVoice(k){const base=voiceEl.value&&!voiceEl.value.startsWith('b:')?voiceEl.value:'';if(!k)return base;const o=CV.filter(v=>v!==base);return o[(k-1)%o.length]}
+const vopt=()=>{if(spkIdx!=null){const v=spkVoice(spkIdx);return v?{voice:v}:{}}return voiceEl.value&&!voiceEl.value.startsWith('b:')?{voice:voiceEl.value}:{}};
+function bVoice(){const u=voiceEl.value.startsWith('b:')?voiceEl.value.slice(2):null;const v0=bVoices.find(v=>v.voiceURI===u)||bVoices[0]||null;if(spkIdx&&bVoices.length>1){const us=bVoices.filter(v=>/en-US/i.test(v.lang)),L2=us.length>1?us:bVoices,i=Math.max(0,L2.indexOf(v0));return L2[(i+spkIdx)%L2.length]}return v0}
+function bSpeak(text,r){return new Promise((res,rej)=>{if(!BS)return rej({code:'no_browser_voice'});const u=new SpeechSynthesisUtterance(String(text));const v=bVoice();u.lang='en-US';if(v){try{u.voice=v;u.lang=v.lang}catch(_){}}u.rate=r||rate();if(spkIdx)u.pitch=[1,1.15,0.85,1.25][spkIdx%4];u.onend=()=>res();u.onerror=e=>rej({code:(e.error==='interrupted'||e.error==='canceled')?'stopped':(e.error||'browser_error')});try{BS.resume()}catch(_){}BS.speak(u)})}
+function switchToBrowser(why){if(!bVoices.length)return false;voiceEl.value='b:'+bVoices[0].voiceURI;store.set('voice',voiceEl.value);ttsNote(why+'，已自動改用瀏覽器聲音繼續（不限次數）',15000);return true}
+if(BS){loadBVoices();try{BS.addEventListener('voiceschanged',loadBVoices)}catch(e){BS.onvoiceschanged=loadBVoices}let bt=0;const bp=setInterval(()=>{loadBVoices();if(bVoices.length||++bt>=30)clearInterval(bp)},500)}else fillVoiceSel();
+const langErr=e=>e&&/invalid|unsupported|language|bad/i.test(String(e.code||'')+' '+String(e.message||''));
+async function speakRaw(arg,opts){try{return await tts.speak(arg,opts)}catch(e){if(LANG!=='en'&&langErr(e)){LANG='en';const fix=Array.isArray(arg)?arg.map(l=>({...l,language:'en'})):arg;return await tts.speak(fix,opts&&{...opts,language:'en'})}throw e}}
+let ttsState='idle',idleWaiters=[];
+function waitIdle(ms){if(ttsState==='idle')return Promise.resolve();return new Promise(r=>{const t=setTimeout(r,ms);idleWaiters.push(()=>{clearTimeout(t);r()})})}
+const estMs=t=>norm(String(t)).length*380/rate();
+async function finishSpeech(t0,text,id){await wait(120);await waitIdle(estMs(text)*2+4000);const left=estMs(text)*0.75-(Date.now()-t0);if(left>0&&(id==null||id===run))await wait(left)}
+const STOPPED=/stop|cancel|replac|interrupt/i;
+function ttsNote(t,ms){const n=$('#ttsNote');if(!n)return;n.textContent=t;clearTimeout(ttsNote.t);if(ms)ttsNote.t=setTimeout(()=>{if(n.textContent===t)n.textContent=''},ms)}
+function reportErr(c){stopAll();render();ttsNote(c==='rate_limited'?'語音播放太頻繁，請休息 1 分鐘再按播放':`這次沒有播出聲音（${c||'unknown'}），請再按一次播放`,c==='rate_limited'?60000:12000)}
+async function bSpeakText(text,id,r){if(id!==run)return false;speaking=true;renderCtl();try{await bSpeak(text,r);return true}catch(e){const c=e&&e.code;if(id===run&&!STOPPED.test(String(c)))reportErr(c);return false}finally{speaking=false;renderCtl()}}
+async function speakText(text,id,r){if(id!==run)return false;if(engine()==='browser')return bSpeakText(text,id,r);if(!tts)return false;const t0=Date.now();speaking=true;renderCtl();
+for(let a=0;a<2;a++){try{await speakRaw(String(text),{rate:r||rate(),language:LANG,...vopt()});if(id===run)await finishSpeech(t0,text,id);speaking=false;renderCtl();return true}
+catch(e){const c=e&&(e.code||e.message);if(c==='busy'&&a===0&&id===run){if(listening&&dict){try{await dict.stop()}catch(_){}}await wait(700);continue}
+speaking=false;renderCtl();if(c==='not_granted'){tts=null;if(switchToBrowser('Claude 聲音被關閉'))return bSpeakText(text,id,r);ttsNote('語音已被關閉，請看文字練習');render()}else if(id===run&&!STOPPED.test(String(c))){if((c==='rate_limited'||c==='busy')&&switchToBrowser(c==='rate_limited'?'Claude 聲音暫時被限制':'Claude 聲音忙碌中'))return bSpeakText(text,id,r);reportErr(c)}return false}}speaking=false;renderCtl();return false}
+async function say(text){return speakText(text,run)}
+async function play(text,r){const id=await begin();const ok=await speakText(text,id,r);if(live(id)){auto=false;renderCtl()}return ok}
+async function sayLines(lines,onLine){const id=run;for(let i=0;i<lines.length;i++){if(id!==run)return false;onLine(i);const ok=await speakText(lines[i],id);if(!ok)return false;if(i<lines.length-1)await wait(250)}return true}
+voiceEl.onchange=()=>{store.set('voice',voiceEl.value);ttsNote('',0);play('Hi, I am your English teacher. Let us practice together.')};
+let run=0;
+function stopAll(){auto=false;run++;spkIdx=null;if(BS&&(BS.speaking||BS.pending)){try{BS.cancel()}catch(e){}}if(tts&&(speaking||ttsState!=='idle')){try{tts.stop()}catch(e){}}if(listening&&dict)dict.stop().catch(()=>{});}
+async function begin(){stopAll();const id=run;auto=true;renderCtl();if(ttsState!=='idle')await waitIdle(1500);await wait(250);return id}
+const live=id=>id===run;
+
+/* ---------- 1 導讀 ---------- */
+const explained=Object.assign({},(window.PRE||{}).explained||{},store.get('explained',{}));
+function renderRead(){const S=sents(),s=S[cur];
+$('#stage').innerHTML=`<div class="tag">導讀・第 ${cur+1}／${S.length} 句</div><div class="en">${wrapW(s[0])}</div><div class="zh" id="zhLine">${esc(s[1])}</div>${tipHtml(s)||`<div class="note${exEN()?'':' tip'}"><span class="hint">${exEN()?"No teacher's tip for this sentence.":'這句沒有特別的老師提醒。'}</span></div>`}<div class="note${exEN()?'':' tip'}" id="explain" style="white-space:pre-line;min-height:calc(4.8em + 12px)"><span class="hint">${exEN()?"No teacher's explanation for this sentence yet.":'這句還沒有老師講解。'}</span></div><div id="altBox"></div><div class="ctl" id="ctl"></div><div class="hint">建議順序：先「整篇朗讀」聽一遍抓大意，再逐句聽、看翻譯與老師提醒。想多聽幾遍就打開上方的「循環播放」。</div>`;
+$('#below').innerHTML='<div class="list">'+L.paras.map((p,pi)=>p.map(x=>x)).flat().map((x,i)=>{const ex=allEx&&getEx(i);return `<button class="row${i===cur?' cur':''}" data-i="${i}"><span class="n">${i+1}</span><span><span class="t">${wrapW(x[0])}</span><br><span class="s">${esc(x[1])}</span>${ex?`<span class="${exEN()?'hint':'hint tip'}" style="display:block;white-space:pre-line;margin-top:6px;border-left:3px solid var(--coral);padding-left:8px">${esc(ex)}</span>`:''}</span></button>`}).join('')+'</div>';
+document.querySelectorAll('.row').forEach(r=>r.onclick=()=>{stopAll();cur=+r.dataset.i;render();if(loop)playOne();else play(sents()[cur][0])});
+if(getEx(cur))showExplain(getEx(cur));showAlts();renderCtl()}
+function showExplain(t){const e=$('#explain');if(!e)return;e.hidden=false;e.textContent=t}
+const tours=store.get('tours',{});
+const tourKey=()=>L&&!L.custom?L.n+(exEN()?':en':''):null;
+const bakedTour=()=>L&&!L.custom&&Array.isArray(exEN()?L.tourEn:L.tour)&&(exEN()?L.tourEn:L.tour).length?(exEN()?L.tourEn:L.tour):null;
+function zhVoice(){if(!BS)return null;try{const a=BS.getVoices()||[];return a.find(v=>/^zh[-_](TW|Hant)/i.test(v.lang))||a.find(v=>/^(zh|cmn)/i.test(v.lang))||null}catch(e){return null}}
+async function speakZh(text,id){if(id!==run)return false;
+if(engine()==='claude'&&tts){speaking=true;renderCtl();const t0=Date.now(),est=String(text).length*260/rate();try{try{await tts.speak(String(text),{rate:rate(),language:'zh-TW',...vopt()})}catch(e){if(!langErr(e))throw e;await tts.speak(String(text),{rate:rate(),language:'zh',...vopt()})}if(id===run){await wait(120);await waitIdle(est*2+4000);const left=est*0.75-(Date.now()-t0);if(left>0&&id===run)await wait(left)}return true}catch(e){const c=e&&(e.code||e.message);if(id===run&&!STOPPED.test(String(c)))reportErr(c);return false}finally{speaking=false;renderCtl()}}
+const v=zhVoice();if(!v){ttsNote('這台電腦的瀏覽器沒有中文語音，請在「聲音」改選 Claude 聲音',15000);return false}
+return new Promise(res=>{speaking=true;renderCtl();const u=new SpeechSynthesisUtterance(String(text));u.voice=v;u.lang=v.lang;u.rate=Math.max(.9,rate());u.onend=()=>{speaking=false;renderCtl();res(true)};u.onerror=()=>{speaking=false;renderCtl();res(false)};try{BS.resume()}catch(_){}BS.speak(u)})}
+async function tour(){return;const k=tourKey(),L0=L,S=sents();let segs=(k&&tours[k])||bakedTour();
+if(!segs){if(!ask)return;stopAll();showExplain(exEN()?'The teacher is preparing a talk-through of the whole text (about 30 seconds)…':'老師正在準備整篇的語音講解，大約 30 秒…');
+const list=S.map((x,i)=>i+'. '+x[0]).join('\n');
+const prompt=exEN()?`You are a warm, real English tutor sitting next to a beginner (CEFR A1–A2, first language Traditional Chinese) and talking them through a short text out loud. Write the words you will SAY, not notes: natural spoken English, simple A2 words, short sentences, friendly rhythm ("Okay, look at this one." "This is a really useful phrase." "Say it with me."). Never use headings like "Meaning:" or "Grammar:", lists, IPA or symbols. Start with one or two lines about what the text is about. For each sentence: read the sentence, then say 1–3 short lines about one key point (a word, a pattern, or how it sounds), sometimes linking it to the sentence before. End with a short summary and encouragement.\nReturn only a JSON array of segments: [{"i":sentence number (-1 for intro and ending),"lang":"en","t":"what you say"}]. Put the original sentence in its own segment.\nSentences:\n${list}`:`你是台灣一位親切的真人英文家教，坐在零基礎（CEFR A1–A2）學生旁邊，用說的帶他讀完一整篇短文。請寫出你「說出口的話」，不是講義：口語、自然、有節奏，句子短，會用「好，」「你看這句」「這個很常用喔」「跟我唸一次」這類真人會說的話，會帶出前後句的關係。不要用「意思：」「文法：」這種標題，不要條列，不要唸音標或符號，不要把整句逐字翻譯。開頭用一兩句說這篇在講什麼；每一句：先唸英文原句，再用 1–3 句中文講一個重點（字詞、句型或發音），需要時把關鍵片語用英文再說一次；結尾用一兩句總結和鼓勵。\n只回傳 JSON 陣列，每段一個物件：{"i":句子編號（開頭和結尾用 -1）,"lang":"zh" 或 "en","t":"要說的話"}。英文原句和英文片語放在 lang 為 en 的段落，中文講解放在 lang 為 zh 的段落；中文段落裡可以夾單一英文單字，但不要夾整句英文。\n句子：\n${list}`;
+try{const v=await ask.json(prompt,{modelTier:'default'});segs=(Array.isArray(v)?v:[]).filter(o=>o&&o.t).map(o=>{const i=+o.i;return{i:Number.isInteger(i)&&i>=0&&i<S.length?i:-1,lang:exEN()?'en':(o.lang==='en'?'en':'zh'),t:String(o.t)}});if(!segs.length)throw 0;if(k){tours[k]=segs;store.set('tours',tours)}}catch(e){showExplain(e&&e.code==='rate_limited'?(exEN()?'The teacher is busy. Please try again in a minute.':'老師有點忙，請稍後再試。'):(exEN()?'That did not work. Please try again.':'這次沒有成功，請再按一次。'));return}}
+if(mode!=='read'||L!==L0)return;
+const id=await begin();
+for(let si=0;si<segs.length;si++){const g=segs[si],nx=segs[si+1];if(!live(id))break;if(mode!=='read'||L!==L0){stopAll();break}if(g.i>=0&&g.i!==cur){cur=g.i;render()}showExplain(g.t);const ok=g.lang==='zh'?await speakZh(g.t,id):await speakText(g.t,id);if(!ok)break;await wait(g.lang==='en'?(nx&&nx.lang==='zh'?500:450):300)}
+if(live(id)){auto=false;render()}}
+let exLang=store.get('exLang','zh'),allEx=store.get('allEx',false);
+const missingEx=()=>{const S=sents(),m=[];S.forEach((x,i)=>{const z=!explained[L.n+':'+i],e=!explained[L.n+':'+i+':en'];if(z||e)m.push({i,s:x[0],z,e})});return m};
+async function explainAll(){if(!ask||L.custom)return;const m=missingEx();if(!m.length)return;showExplain('老師正在一次寫好整篇講解（中文＋英文），大約 30 秒…');
+try{const v=await ask.json(`你是一位親切的英文家教，學生英文程度 CEFR A1–A2，母語是繁體中文（台灣）。下面每一句英文都要寫兩種講解：\nzh：繁體中文，三行「意思：…」「文法：…」「發音：…」，共不超過 120 字。\nen：只用簡單英文（A2 字彙），三行 "Meaning: …" "Grammar: …" "Pronunciation: …"，共不超過 70 字。\n發音行指出一個連音、弱讀或重音重點，可加 IPA。只回傳 JSON 陣列：[{"i":句子編號,"zh":"…","en":"…"}]\n句子：\n${m.map(x=>x.i+'. '+x.s).join('\n')}`,{modelTier:'default'});
+(Array.isArray(v)?v:[]).forEach(o=>{const i=+o.i;if(!(i>=0))return;const kz=L.n+':'+i,ke=kz+':en';if(o.zh&&!explained[kz]){explained[kz]=String(o.zh);nbSave('e-'+kz.replace(/:/g,'-'),{type:'explain',k:kz,text:explained[kz]})}if(o.en&&!explained[ke]){explained[ke]=String(o.en);nbSave('e-'+ke.replace(/:/g,'-'),{type:'explain',k:ke,text:explained[ke]})}});store.set('explained',explained);allEx=true;store.set('allEx',true);render()}catch(e){showExplain(e&&e.code==='rate_limited'?'老師有點忙，請稍後再試。':'這次沒有成功，請再按一次。')}}const exEN=()=>exLang==='en';
+const exKey=i=>L.n+':'+i+(exEN()?':en':'');
+const getEx=i=>{const a=L&&!L.custom&&(exEN()?L.exEn:L.ex);return (Array.isArray(a)&&a[i])||explained[exKey(i)]||null};
+function tipHtml(s){const t=exEN()?(s[4]||''):(s[2]||'');return t?`<div class="note${exEN()?'':' tip'}">${exEN()?"Teacher's tip: ":'老師提醒：'}${esc(t)}</div>`:''}
+async function explain(){const s=sents()[cur],k=exKey(cur);if(explained[k])return showExplain(explained[k]);if(!ask)return;showExplain(exEN()?'Thinking…':'老師思考中…');
+const prompt=exEN()?`You are a friendly English tutor. The student is a CEFR A1–A2 learner whose first language is Traditional Chinese. Explain this English sentence in simple English only (A2-level words, short sentences), under 70 words, in exactly three lines: "Meaning: …" "Grammar: …" "Pronunciation: …" (one linking, weak-form or stress point, with IPA if useful). Output only these three lines.\nSentence: ${s[0]}`:`你是一位親切的英文家教，學生英文程度 CEFR A1–A2，母語是繁體中文（台灣）。請用繁體中文講解這個英文句子，給初學者看，總共不超過 120 字，分三行：「意思：…」「文法：…」「發音：…」（指出一個連音、弱讀或重音重點）。只輸出這三行。\n句子：${s[0]}`;
+try{const r=await ask(prompt,{modelTier:'quick',onText:({text})=>showExplain(text)});explained[k]=r.text;store.set('explained',explained);nbSave('e-'+k.replace(/:/g,'-'),{type:'explain',k,text:r.text});showExplain(r.text);renderCtl()}catch(e){showExplain(e&&e.code==='rate_limited'?(exEN()?'The teacher is busy. Please try again in a minute.':'老師有點忙，請稍後再按一次。'):(exEN()?'The explanation is not available right now.':'現在無法請老師講解。'))}}
+function applyExLang(){const b=$('#exLang');b.setAttribute('aria-pressed',exEN());b.textContent=exEN()?'講解：English':'講解：中文'}
+$('#exLang').onclick=()=>{exLang=exEN()?'zh':'en';store.set('exLang',exLang);applyExLang();render()};applyExLang();
+
+/* ---------- 滑鼠移到字上：單字卡 ---------- */
+function wrapW(t){return String(t).split(/([A-Za-z][A-Za-z'’]*)/).map((p,i)=>i%2?`<span class="wd" data-w="${esc(p)}">${esc(p)}</span>`:esc(p)).join('')}
+const PRON={my:'i',me:'i',mine:'i',myself:'i',your:'you',yours:'you',his:'he',him:'he',her:'she',hers:'she',its:'it',our:'we',us:'we',ours:'we',their:'they',them:'they',theirs:'they'};
+function wLook(w){const raw=w.toLowerCase().replace(/[’']s$/,''),lw=PRON[raw]||raw,form=lw!==raw?raw:'';for(const l of [L,...LESSONS]){const x=l&&l.words&&l.words.find(z=>z[0].toLowerCase()===lw);if(x)return{w:x[0],ipa:x[1],zh:x[2],ex:x[3],exz:x[4],form}}const d=dictHit(lw);if(!d)return{w,none:1};const[ex,exz]=String(d[3]||'').split('｜');return{w:d[0],ipa:d[1],zh:d[2],ex,exz,form:form||d[4]}}
+const wPop=document.createElement('div');wPop.className='wpop';wPop.hidden=true;wPop.setAttribute('role','tooltip');document.body.appendChild(wPop);
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.wd');if(!el){wPop.hidden=true;return}e.preventDefault();e.stopPropagation();if(!wPop.hidden&&wPop.dataset.w===el.dataset.w){wPop.hidden=true;return}wPop.dataset.w=el.dataset.w;const c=wLook(el.dataset.w);
+wPop.innerHTML=c.none?`<b>${esc(c.w)}</b><span class="hint">單字表裡沒有這個字，多半是人名、地名或縮寫。</span>`:`<b>${esc(c.form||c.w)}</b>${c.form?`<span class="hint">${esc(c.form)} 是 ${esc(c.w)} 的變化形，以下是 ${esc(c.w)} 的解釋</span>`:''}<span class="ipa">${esc(c.ipa||'')}</span><span>${esc(c.zh||'')}</span>${c.ex?`<span style="margin-top:6px">${esc(c.ex)}</span><span class="exz">${esc(c.exz||'')}</span>`:''}`;wPop.hidden=false;
+const r=el.getBoundingClientRect(),pw=wPop.offsetWidth,ph=wPop.offsetHeight;let top=r.bottom+8;if(top+ph>innerHeight-8)top=Math.max(8,r.top-ph-8);wPop.style.top=top+'px';wPop.style.left=Math.max(12,Math.min(r.left,innerWidth-pw-12))+'px';if(!c.none&&canSpeak())play((c.form||c.w)+'.')},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')wPop.hidden=true});
+addEventListener('scroll',()=>{wPop.hidden=true},{passive:true});
+
+/* ---------- 2 單字 ---------- */
+function renderWords(){const w=L.words[cur]||L.words[0];
+$('#stage').innerHTML=`<div class="tag">單字・${cur+1}／${L.words.length}</div><div class="en">${esc(w[0])} <span style="font-weight:400;color:var(--mute);font-size:.7em">${esc(w[1])}</span></div><div class="zh">${esc(w[2])}</div><div class="note">${esc(w[3])}<br><span class="wzh" style="color:var(--mute)">${esc(w[4])}</span></div><div class="ctl" id="ctl"></div><div class="hint">每個字跟著唸 3 次：單字、單字、例句。按「連續播放」會自動往下。</div>`;
+$('#below').innerHTML='<div class="wgrid">'+L.words.map((x,i)=>`<button class="wcard${i===cur?' cur':''}" data-i="${i}"><b>${esc(x[0])}</b><span class="ipa">${esc(x[1])}</span><span class="wzh">${esc(x[2])}</span><span class="ex">${esc(x[3])}</span></button>`).join('')+'</div>';
+document.querySelectorAll('.wcard').forEach(r=>r.onclick=()=>{stopAll();cur=+r.dataset.i;render();if(loop)playOne();else playWordEx(L.words[cur][0],L.words[cur][3],false)});renderCtl()}
+const wordText=()=>{const w=L.words[cur];return `${w[0]}. ${w[0]}. ${w[3]}`};
+const WEX_GAP=500;
+async function speakWordEx(w,ex,id,twice){const ok=await speakText(twice?`${w}. ${w}.`:`${w}.`,id);if(!ok||!ex||id!==run)return ok;await wait(WEX_GAP);if(id!==run)return false;return speakText(ex,id)}
+async function playWordEx(w,ex,twice){const id=await begin();const ok=await speakWordEx(w,ex,id,twice);if(live(id)){auto=false;renderCtl()}return ok}
+async function sayWord(){const w=L.words[cur];return speakWordEx(w[0],w[3],run,false)}
+async function playAllWords(){const id=await begin();while(live(id)&&cur<L.words.length){render();await sayWord();if(!live(id))break;await wait(1200);if(!live(id))break;if(cur<L.words.length-1)cur++;else if(loop)cur=0;else break}if(live(id)){auto=false;render()}}
+
+/* ---------- 3 跟讀 ---------- */
+const shadowList=()=>sents();
+function renderShadow(){const S=shadowList(),s=S[cur];
+$('#stage').innerHTML=`<div class="tag">跟讀・第 ${cur+1}／${S.length} 句</div><div class="en" id="target">${esc(s[0])}</div><div class="ctl" id="ctl"></div><div id="res"></div><div class="hint">${dict?'步驟：按「上一句」「下一句」或點列表裡的句子，老師會先唸一次 → 按「換我說」大聲跟著說 → 看哪些字沒唸清楚，再練一次。':'這個瀏覽器無法收音：用「自動跟讀」，老師說完會留時間讓你跟著說。'}</div>`;
+$('#below').innerHTML='<div class="list">'+S.map((x,i)=>`<button class="row${i===cur?' cur':''}" data-i="${i}"><span class="n">${i+1}</span><span class="t">${esc(x[0])}</span></button>`).join('')+'</div>';
+document.querySelectorAll('.row').forEach(r=>r.onclick=()=>{stopAll();cur=+r.dataset.i;render();playOne()});renderCtl()}
+const norm=t=>t.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean).map(w=>w.replace(/^'+|'+$/g,''));
+function compare(target,said){const a=norm(target),b=norm(said),n=a.length,m=b.length,d=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+const hit=new Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){hit[i]=true;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+const words=target.split(/\s+/);let k=0;const html=words.map(w=>{const c=norm(w);if(!c.length)return esc(w);const ok=c.every(()=>hit[k++]);return `<span class="${ok?'ok':'miss'}">${esc(w)}</span>`}).join(' ');
+return {html,score:n?Math.round(hit.filter(Boolean).length/n*100):0}}
+function showResult(target){const r=compare(target||shadowList()[cur][0],heard),res=$('#res');if(!res)return;
+const msg=r.score>=90?'很棒！幾乎每個字都清楚。':r.score>=70?'不錯！紅色的字再加強一次。':'先放慢語速，跟著老師一個詞組一個詞組說。';
+res.innerHTML=`<div class="fb"><div><span class="score">${r.score}%</span> <span class="hint">${msg}</span></div><div class="result">${r.html}</div><div class="hint">系統聽到：${esc(heard||'（沒有聽到聲音）')}</div></div>`}
+async function micToggle(){if(!dict)return;if(listening){try{await dict.stop()}catch(e){}return}
+heard='';stopAll();const p=dict.start();listening=true;renderCtl();try{await p}catch(e){listening=false;renderCtl();if(e&&e.code==='not_granted'){dict=null;render()}}}
+async function autoShadow(){const id=await begin();const S=shadowList();while(live(id)&&cur<S.length){render();const t=S[cur][0];await say(t);if(!live(id))break;const gap=Math.max(2500,norm(t).length*650/rate());setStage(`換你說！（${Math.round(gap/1000)} 秒）`);await wait(gap);if(!live(id))break;if(cur<S.length-1)cur++;else if(loop)cur=0;else break}if(live(id)){auto=false;render()}}
+function setStage(t){const r=$('#res');if(r)r.innerHTML=`<div class="fb"><span class="score" style="font-size:28px">${esc(t)}</span></div>`}
+
+/* ---------- 4 口說家教 ---------- */
+const answers=store.get('answers',{}),grades=store.get('grades',{});
+const qk=i=>L.n+':'+i;
+function saveTalk(){store.set('answers',answers);store.set('grades',grades)}
+function renderTalk(){const q=L.questions[cur],k=qk(cur);
+$('#stage').innerHTML=`<div class="tag">口說家教・第 ${cur+1}／${L.questions.length} 題</div><div class="en">${esc(q)}</div><div class="ctl" id="ctl"></div><label class="hint" for="ans">你的回答（用說的或打字，2–3 句）</label><textarea id="ans" placeholder="I am from …">${esc(answers[k]||'')}</textarea><div class="ctl"><button class="btn main" id="grade">請老師批改</button><button class="btn" id="clearAns">清除回答與批改</button></div><div id="fbBox"></div>`;
+$('#below').innerHTML='<div class="list">'+L.questions.map((x,i)=>`<button class="row${i===cur?' cur':''}" data-i="${i}"><span class="n">${i+1}</span><span><span class="t">${esc(x)}</span>${grades[qk(i)]?'<br><span class="hint">已批改</span>':''}</span></button>`).join('')+'</div>';
+document.querySelectorAll('.row').forEach(r=>r.onclick=()=>{stopAll();cur=+r.dataset.i;render()});
+$('#ans').oninput=e=>{answers[k]=e.target.value;saveTalk();markStale()};$('#grade').onclick=grade;$('#grade').disabled=!ask;
+$('#clearAns').onclick=()=>{delete answers[k];delete grades[k];saveTalk();render()};
+if(grades[k])drawGrade(grades[k].v);else if(!ask)$('#fbBox').innerHTML='<p class="hint">老師批改功能目前無法使用，可以把回答貼到對話裡請 Claude 批改。</p>';
+markStale();renderCtl()}
+function markStale(){const g=grades[qk(cur)],b=$('#grade');if(!b)return;const changed=g&&($('#ans').value||'').trim()!==g.a;b.textContent=g?(changed?'回答改過了，再批改一次':'再批改一次'):'請老師批改'}
+function drawGrade(v){const box=$('#fbBox');if(!box)return;const fbs=Array.isArray(v.feedback)?v.feedback:[String(v.feedback||'')];
+box.innerHTML=`<div class="fb"><h3>修正後</h3><p style="font-size:19px">${esc(v.corrected||'')}</p><div class="ctl"><button class="btn" data-say="c" ${canSpeak()?'':'hidden'}>${ico.play}聽修正版</button><button class="btn" data-say="b" ${canSpeak()?'':'hidden'}>${ico.play}聽進階說法</button></div><h3>老師說明</h3>${fbs.map(f=>`<p>・${esc(f)}</p>`).join('')}<h3>進階說法</h3><p>${esc(v.better||'')}</p><p class="hint">${esc(v.praise||'')}</p></div>`;
+box.querySelector('[data-say=c]').onclick=()=>play(v.corrected||'');box.querySelector('[data-say=b]').onclick=()=>play(v.better||'')}
+let grading=null;
+async function grade(){const a=($('#ans').value||'').trim(),k=qk(cur),q=L.questions[cur];if(!a){$('#fbBox').innerHTML='<p class="hint">先說或寫下你的回答。</p>';return}
+grading=k;$('#fbBox').innerHTML='<div class="fb"><p>老師批改中…</p></div>';
+try{const v=await ask.json(`你是一位親切但嚴謹的英文家教。學生英文程度 CEFR A1–A2，母語繁體中文（台灣）。學生的回答可能來自語音轉文字，若有明顯的辨識錯字請依上下文理解。\n題目：${q}\n學生回答：${a}\n請只回傳 JSON：{"corrected":"保留學生原意、修正文法與用字後的英文（A2 程度，2–3 句）","feedback":["用繁體中文寫 2–3 點具體改進說明，每點一句"],"better":"一個稍微進階、自然的說法（英文 1–2 句）","praise":"一句繁體中文的具體鼓勵"}`,{modelTier:'default'});
+grades[k]={a,v,at:Date.now()};answers[k]=a;saveTalk();nbSave('g-'+k.replace(/:/g,'-'),{type:'grade',k,a,v});grading=null;if(mode==='talk'&&qk(cur)===k){drawGrade(v);markStale();document.querySelectorAll('.row').forEach((r,i)=>{if(i===cur&&!r.querySelector('.hint'))r.lastElementChild.insertAdjacentHTML('beforeend','<br><span class="hint">已批改</span>')})}}
+catch(e){grading=null;const box=$('#fbBox');if(box&&mode==='talk'&&qk(cur)===k)box.innerHTML=`<div class="fb"><p>${e&&e.code==='rate_limited'?'老師有點忙，請過一分鐘再試。':'這次批改沒有成功，請再按一次。'}</p></div>`}}
+
+/* ---------- 循環、隱藏中文、還可以怎麼說 ---------- */
+let loop=store.get('loop',false),hideZh=store.get('hideZh',false);
+function applyToggles(){document.body.classList.toggle('nozh',hideZh);const z=$('#zhAll');z.setAttribute('aria-pressed',hideZh);z.textContent=hideZh?'顯示中文':'隱藏中文';const l=$('#loopBtn');l.setAttribute('aria-pressed',loop);l.textContent='循環播放：'+(loop?'開':'關')}
+$('#zhAll').onclick=()=>{hideZh=!hideZh;store.set('hideZh',hideZh);applyToggles()};
+$('#loopBtn').onclick=()=>{loop=!loop;store.set('loop',loop);applyToggles();if(!loop&&auto&&!speaking)auto=false};
+function autoNext(){if(loop&&tts&&['read','words','shadow','talk'].includes(mode))playOne()}
+async function playOne(){const text=mode==='read'?sents()[cur][0]:mode==='shadow'?shadowList()[cur][0]:mode==='talk'?L.questions[cur]:null;const id=await begin();
+do{if(mode==='words')await sayWord();else await say(text);if(!loop||!live(id))break;await wait(1200)}while(live(id));if(live(id)){auto=false;renderCtl()}}
+const altCache=store.get('alts',{});
+function curSent(){return mode==='shadow'?shadowList()[cur]:sents()[cur]}
+function altBtn(){return ''}
+function drawAlts(list){const box=$('#altBox');if(!box)return;box.innerHTML=`<div class="fb"><h3>我們還可以怎麼說</h3><div class="alts">${list.map((a,i)=>`<div class="alt"><button class="ibtn" data-a="${i}" aria-label="播放" ${canSpeak()?'':'hidden'}>${ico.play}</button><div><div class="ae">${esc(a[0])}</div><div class="az zh">${esc(a[1]||'')}</div></div></div>`).join('')}</div></div>`;
+box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>play(list[+b.dataset.a][0]))}
+async function showAlts(){const s=curSent();if(s&&s[3]&&s[3].length)return drawAlts(s[3]);{const b0=$('#altBox');if(b0)b0.innerHTML=''}return;
+const box=$('#altBox');box.innerHTML='<div class="fb"><p>老師想想看還能怎麼說…</p></div>';
+try{const v=await ask.json(`你是英文家教，學生程度 CEFR A1–A2，母語繁體中文（台灣）。請給出 3 種意思相同、母語人士自然會說的英文講法，用字簡單（A2–B1），至少一種是口語說法。只回傳 JSON 陣列：[["英文句子","繁體中文翻譯，可在括號裡用一句話說明語氣差別"], ...]\n原句：${k}`,{modelTier:'quick'});
+const list=(Array.isArray(v)?v:[]).filter(a=>Array.isArray(a)&&a[0]).map(a=>[String(a[0]),String(a[1]||'')]);if(!list.length)throw 0;altCache[k]=list;store.set('alts',altCache);nbSave('a-'+hash(k),{type:'alt',k,list});drawAlts(list)}catch(e){box.innerHTML=`<div class="fb"><p>${e&&e.code==='rate_limited'?'老師有點忙，請稍後再按一次。':'這次沒有成功，請再按一次。'}</p></div>`}}
+
+/* ---------- 多益模擬 ---------- */
+const TOE={};let tS=null;
+const PN={1:'Part 1 照片描述',2:'Part 2 應答問題',3:'Part 3 簡短對話',4:'Part 4 簡短獨白',5:'Part 5 句子填空',6:'Part 6 段落填空',7:'Part 7 閱讀測驗'};
+const LET='ABCD';
+function cleanSvg(x){return String(x||'').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'').replace(/(href|src)\s*=\s*("|')\s*javascript:[^"']*\2/gi,'')}
+async function loadToeic(n){if(TOE[n]!==undefined)return TOE[n];try{const r=await fetch('toeic/'+n+'.json');TOE[n]=r.ok?await r.json():null}catch(e){TOE[n]=null}return TOE[n]}
+function tScreens(T){const S=[];
+(T.p1||[]).forEach(it=>S.push({part:1,L:1,it,audio:[{t:'Look at the picture.',k:0},...it.opts.flatMap((o,i)=>[{t:LET[i],k:0,p:500},{t:o[0],k:0}])],qs:[{opts:it.opts,ans:it.ans,exp:it.exp,hide:1}]}));
+(T.p2||[]).forEach(it=>S.push({part:2,L:1,it,audio:[{t:it.q[0],k:0},...it.opts.flatMap((o,i)=>[{t:LET[i],k:1,p:500},{t:o[0],k:1}])],qs:[{opts:it.opts,ans:it.ans,exp:it.exp,hide:1}]}));
+(T.p3||[]).forEach(it=>{const names=[];it.lines.forEach(l=>{if(!names.includes(l[0]))names.push(l[0])});S.push({part:3,L:1,it,audio:it.lines.map(l=>({t:l[1],k:names.indexOf(l[0])})),qs:it.qs})});
+(T.p4||[]).forEach(it=>S.push({part:4,L:1,it,audio:[{t:it.text.map(x=>x[0]).join(' '),k:0}],qs:it.qs}));
+(T.p5||[]).forEach(it=>S.push({part:5,L:0,it,qs:[{q:it.s,opts:it.opts,ans:it.ans,exp:it.exp}]}));
+(T.p6||[]).forEach(it=>S.push({part:6,L:0,it,qs:it.qs}));
+(T.p7||[]).forEach(it=>S.push({part:7,L:0,it,qs:it.qs}));
+let q=1;S.forEach(sc=>{sc.q0=q;q+=sc.qs.length});return S}
+async function playSeq(lines,r){const id=await begin();for(const l of lines){spkIdx=l.k||0;const ok=await speakText(l.t,id,r);spkIdx=null;if(!ok||!live(id))break;await wait(l.p!=null?l.p:l.k!=null&&lines.length>2?450:300)}if(live(id)){auto=false;renderCtl()}}
+const optT=o=>Array.isArray(o)?o[0]:o,optZ=o=>Array.isArray(o)&&o[1]!==o[0]?o[1]:'';
+function tDone(sc,si){return sc.qs.every((_,j)=>tS.ans[si+'-'+j]!=null)}
+function renderToeic(){const n=L.n;if(!n){$('#stage').innerHTML='<div class="tag">多益模擬</div><p class="hint">自訂文章沒有多益模擬題。</p>';$('#below').innerHTML='';return}
+if(TOE[n]===undefined){$('#stage').innerHTML='<div class="tag">多益模擬</div><p class="hint">正在載入題目…</p>';$('#below').innerHTML='';loadToeic(n).then(()=>{if(mode==='toeic'&&L.n===n)render()});return}
+const T=TOE[n];if(!T){$('#stage').innerHTML='<div class="tag">多益模擬</div><p>第 '+n+' 課的多益模擬題還沒準備好。</p>';$('#below').innerHTML='';return}
+if(!tS||tS.n!==n)tS={n,T,S:tScreens(T),i:-1,ans:{}};
+if(tS.i<0)return tStart();if(tS.i>=tS.S.length)return tSummary();
+const sc=tS.S[tS.i],si=tS.i,it=sc.it,done=tDone(sc,si),qn=sc.q0+(sc.qs.length>1?'–'+(sc.q0+sc.qs.length-1):'');
+let body='';
+if(sc.part===1)body=`<div class="tsvg">${it.img&&/^toeic\/photos\/[\w.-]+$/.test(it.img)?`<img src="${esc(it.img)}" alt="照片">`:cleanSvg(it.svg)}</div>`;
+if(sc.part===3||sc.part===4)body=`<p class="hint">${sc.part===3?'請聽對話，回答下面的問題。':'請聽'+esc(it.title||'獨白')+'，回答下面的問題。'}</p>${it.graphic?`<div class="tdoc">${esc(it.graphic)}</div>`:''}`;
+if(sc.part===6)body=`<div class="tdoc">${it.head?`<h3>${esc(it.head).replace(/\n/g,'<br>')}</h3>`:''}${esc(it.text).replace(/\{(\d)\}/g,(m,k)=>{const j=+k-1,a=tS.ans[si+'-'+j],qq=it.qs[j];return `<span class="blank">${a!=null?esc(optT(qq.opts[qq.ans])):'（'+(sc.q0+j)+'）'}</span>`})}</div>`;
+if(sc.part===7)body=it.docs.map(d=>`<div class="tdoc"><h3>${esc(d.h||'')}</h3>${esc(d.text)}</div>`).join('');
+const qhtml=sc.qs.map((q,j)=>{const a=tS.ans[si+'-'+j],ans=a!=null;return `<div class="tq"><p class="q">${sc.q0+j}. ${q.q?esc(q.q[0]).replace('____','<span class="blank">____</span>'):(sc.part===6?'選出空格（'+(sc.q0+j)+'）的答案':'選出最適合的答案')}${q.q&&ans&&q.q[1]?`<br><span class="hint zh">${esc(q.q[1])}</span>`:''}</p>
+<div class="opt">${q.opts.map((o,k)=>`<button data-tq="${j}" data-to="${k}" ${ans?'disabled':''} class="${ans?(k===q.ans?'ok':(k===a?'bad':'')):''}">(${LET[k]})${q.hide&&!ans?'':' '+esc(optT(o))}${ans&&optZ(o)?` <span class="hint zh">${esc(optZ(o))}</span>`:''}</button>`).join('')}</div>
+${ans?`<div class="texp"><b>${a===q.ans?'答對了！':'正確答案是 ('+LET[q.ans]+')'}</b> ${esc(q.exp||'')}</div>`:''}</div>`}).join('');
+let trn='';if(done){if(sc.part===2)trn=`<div class="trn"><p><b>問句：</b>${esc(it.q[0])} <span class="hint zh">${esc(it.q[1])}</span></p></div>`;
+if(sc.part===3)trn=`<details class="trn" open><summary>對話原文</summary>${it.lines.map(l=>`<p><b>${esc(l[0])}：</b>${esc(l[1])}<br><span class="hint zh">${esc(l[2])}</span></p>`).join('')}</details>`;
+if(sc.part===4)trn=`<details class="trn" open><summary>原文</summary>${it.text.map(x=>`<p>${esc(x[0])}<br><span class="hint zh">${esc(x[1])}</span></p>`).join('')}</details>`;
+if(sc.part===6&&it.zh)trn=`<details class="trn"><summary>看中文翻譯</summary><p class="zh" style="white-space:pre-wrap">${esc(it.zh)}</p></details>`;
+if(sc.part===7)trn=`<details class="trn"><summary>看中文翻譯</summary>${it.docs.map(d=>`<p class="zh" style="white-space:pre-wrap">${esc(d.zh||'')}</p>`).join('')}</details>`}
+$('#stage').innerHTML=`<div class="tag">多益模擬・${PN[sc.part]}・第 ${qn} 題（共 ${tS.S[tS.S.length-1].q0+tS.S[tS.S.length-1].qs.length-1} 題）</div>
+${sc.L&&canSpeak()?`<div class="ctl" style="justify-content:center"><button class="btn main" id="tPlay">${ico.play}播放</button><button class="btn" id="tSlow">${ico.play}慢速</button></div>`:''}${sc.L&&!canSpeak()?'<p class="hint">這裡無法播放聲音，聽力題請先跳過或換聲音選項。</p>':''}
+${body}${qhtml}${trn}<div class="ctl" style="margin-top:14px">${si>0?'<button class="btn" id="tPrev">上一題</button>':''}<button class="btn ${done?'main':''}" id="tNext">${si===tS.S.length-1?'看成績':'下一題'} →</button></div><div id="res"></div>`;
+$('#below').innerHTML=`<p class="hint" style="margin-top:12px">練習模式：聽力可以重聽、慢速播放，每題作答後馬上看解析。${sc.part<=2?'Part '+sc.part+' 跟真的多益一樣，選項只用聽的，答完才顯示文字。':''}</p>`;
+const r0=T.rate||rate(),pl=$('#tPlay');if(pl)pl.onclick=()=>playSeq(sc.audio,r0);const sl=$('#tSlow');if(sl)sl.onclick=()=>playSeq(sc.audio,0.7);
+document.querySelectorAll('[data-tq]').forEach(b=>b.onclick=()=>{tS.ans[si+'-'+b.dataset.tq]=+b.dataset.to;render()});
+$('#tNext').onclick=()=>{stopAll();tS.i++;if(tS.i>=tS.S.length)tFinish();render();tAuto()};const pv=$('#tPrev');if(pv)pv.onclick=()=>{stopAll();tS.i--;render()}}
+function tAuto(){if(mode!=='toeic'||!tS||tS.i<0||tS.i>=tS.S.length)return;const sc=tS.S[tS.i];if(sc.L&&canSpeak()&&!tDone(sc,tS.i))playSeq(sc.audio,tS.T.rate||rate())}
+function tCount(){const per={};tS.S.forEach((sc,si)=>{const p=per[sc.part]||(per[sc.part]={n:0,ok:0});sc.qs.forEach((q,j)=>{p.n++;if(tS.ans[si+'-'+j]===q.ans)p.ok++})});const sum=f=>Object.entries(per).filter(([k])=>f(+k)).reduce((a,[,v])=>({n:a.n+v.n,ok:a.ok+v.ok}),{n:0,ok:0});return {per,L:sum(k=>k<=4),R:sum(k=>k>=5)}}
+const pct=x=>x.n?Math.round(x.ok/x.n*100):0;
+function tFinish(){const c=tCount(),tot=pct({n:c.L.n+c.R.n,ok:c.L.ok+c.R.ok}),k='t-'+tS.n,old=store.get(k,null),best=Math.max(tot,old&&old.best||0);const v={last:tot,best,L:pct(c.L),R:pct(c.R),at:todayS()};store.set(k,v);nbSave(k,{type:'toeic',k:String(tS.n),...v})}
+function tStart(){const T=tS.T,c={};tS.S.forEach(sc=>c[sc.part]=(c[sc.part]||0)+sc.qs.length);const tot=Object.values(c).reduce((a,b)=>a+b,0),old=store.get('t-'+tS.n,null);
+$('#stage').innerHTML=`<div class="tag">多益模擬・第 ${tS.n} 課</div><h2 style="margin:6px 0">程度 ${esc(T.level||stageOf(tS.n).lv)}・共 ${tot} 題</h2><p class="hint">題型和多益一樣，用字只用到目前學過的課。大約需要 ${Math.round(tot*0.7)} 分鐘。</p>
+<table class="ptab"><tr><th>題型</th><th>題數</th></tr>${Object.keys(PN).filter(p=>c[p]).map(p=>`<tr><td>${PN[p]}</td><td>${c[p]}</td></tr>`).join('')}</table>
+${old?`<p class="hint">上次 ${old.last}%（聽力 ${old.L}%、閱讀 ${old.R}%），最佳 ${old.best}%</p>`:''}<div class="ctl"><button class="btn main" id="tGo">開始測驗</button></div><div id="res"></div>`;
+$('#below').innerHTML='<p class="hint" style="margin-top:12px">聽力會自動播放一次，可以重聽和慢速播放。</p>';$('#tGo').onclick=()=>{tS.ans={};tS.i=0;render();tAuto()}}
+function tSummary(){const c=tCount(),v=store.get('t-'+tS.n,{});const wrong=[];tS.S.forEach((sc,si)=>sc.qs.forEach((q,j)=>{if(tS.ans[si+'-'+j]!==q.ans)wrong.push({si,no:sc.q0+j,part:sc.part})}));
+$('#stage').innerHTML=`<div class="tag">多益模擬・成績</div><div class="card"><div class="big">${pct({n:c.L.n+c.R.n,ok:c.L.ok+c.R.ok})}%</div><div>聽力 ${c.L.ok}/${c.L.n}（${pct(c.L)}%）・閱讀 ${c.R.ok}/${c.R.n}（${pct(c.R)}%）</div><div class="hint">本課最佳 ${v.best||0}%</div></div>
+<table class="ptab"><tr><th>題型</th><th>答對</th><th>答對率</th></tr>${Object.keys(c.per).map(p=>`<tr><td>${PN[p]}</td><td>${c.per[p].ok}/${c.per[p].n}</td><td style="color:${pct(c.per[p])>=80?'var(--ok)':'var(--miss)'}">${pct(c.per[p])}%</td></tr>`).join('')}</table>
+<div class="ctl">${wrong.length?'<button class="btn main" id="tWrong">看錯的題目</button>':''}<button class="btn" id="tAgain">重新測驗</button></div><div id="res"></div>`;
+$('#below').innerHTML=wrong.length?`<p class="hint" style="margin-top:12px">錯的題目：${wrong.map(w=>'第 '+w.no+' 題（Part '+w.part+'）').join('、')}。分數只代表這課內容的掌握程度，不能直接換算成多益分數。</p>`:'<p class="hint" style="margin-top:12px">全部答對！</p>';
+const tw=$('#tWrong');if(tw)tw.onclick=()=>{tS.i=wrong[0].si;render()};$('#tAgain').onclick=()=>{tS.ans={};tS.i=0;render();tAuto()}}
+
+/* ---------- 進度與程度 ---------- */
+const STAGES=[{a:1,b:13,r:'1–500',lv:'A1–A2',mix:'A1–A2 約 95%',toeic:'A2：多益約 225 分以上'},{a:14,b:38,r:'501–1000',lv:'A2',mix:'A1–A2 約 72%、B1 約 23%',toeic:'A2 → B1'},{a:39,b:63,r:'1001–1500',lv:'A2–B1',mix:'B1 約 37%',toeic:'B1：多益約 550 分以上'},{a:64,b:88,r:'1501–2000',lv:'B1',mix:'B1 約 42%、B2 約 18%',toeic:'B1'},{a:89,b:129,r:'2001–2809',lv:'B1–B2',mix:'B1 約 40%、B2 約 23%',toeic:'B1 → B2（B2：多益約 785 分以上）'}];
+function stageOf(n){n=+n||1;const i=Math.max(0,STAGES.findIndex(s=>n>=s.a&&n<=s.b));return {...STAGES[i],i}}
+const PASS=80;
+function lessonStat(n){const steps=STEPS.filter(x=>x[0]!=='srs'&&stepDone[n+':'+x[0]]).length,tv=store.get('t-'+n,null),to=tv?tv.best:null,sp=store.get('p-'+n+'-spell',null),di=store.get('p-'+n+'-dict',null),mc=store.get('p-'+n+'-mcq',null),l=LESSONS.find(x=>x.n===n),tq=l?l.questions.length:3,tk=Object.keys(grades||{}).filter(k=>k.startsWith(n+':')).length;
+const NS=STEPS.length-1,pass=steps>=NS&&[sp,di,mc,to].every(v=>v!=null&&v>=PASS)&&tk>=tq;return {steps,sp,di,mc,tk,tq,to,pass,NS}}
+let checks=store.get('checks',[]);
+function renderProg(){const n=L.n||1,g=stageOf(n),lessons=LESSONS.map(l=>l.n),endRank=Math.min(2809,n<=13?40*n:500+(n-13)*20);
+const ids=Object.keys(srs).filter(id=>id!=='meta'),solid=ids.filter(id=>srs[id].box>=4).length,mid=ids.filter(id=>srs[id].box>=2&&srs[id].box<4).length,fresh=ids.length-solid-mid,due=dueIds().length;
+const hard=ids.filter(id=>(srs[id].lapses||0)>0).sort((a,b)=>srs[b].lapses-srs[a].lapses).slice(0,12);
+const nextCk=STAGES.find(s=>s.b>=n);const pv=v=>v==null?'—':`<span style="color:${v>=PASS?'var(--ok)':'var(--miss)'}">${v}%</span>`;
+$('#stage').innerHTML=`<div class="tag">進度與程度</div>
+<h2 style="margin:6px 0">目前課程程度：${g.lv}</h2><p class="hint">第 ${n} 課／共 129 課・階段 ${g.i+1}（第 ${g.a}–${g.b} 課，NGSL ${g.r}）・這階段的字 ${g.mix}</p>
+<div class="pbar" aria-label="課程進度"><i style="width:${Math.round(endRank/2809*100)}%"></i></div><p class="hint">已學到第 ${endRank} 個字（${Math.round(endRank/2809*100)}%）</p>
+<div class="stg">${STAGES.map((s,i)=>`<div class="${i===g.i?'on':i<g.i?'past':''}"><b>${s.lv}</b>階段 ${i+1}<br>第 ${s.a}–${s.b} 課<br><span class="hint">${s.toeic}</span></div>`).join('')}</div><div id="res"></div>`;
+$('#below').innerHTML=`<div class="rv"><h2>單字記憶（今日複習）</h2><div class="kpi"><div><b>${ids.length}</b>已加入複習</div><div><b style="color:var(--ok)">${solid}</b>穩固（間隔 15 天以上）</div><div><b>${mid}</b>熟悉（4–7 天）</div><div><b>${fresh}</b>剛學（1–2 天）</div><div><b>${due}</b>今天要複習</div></div>
+${hard.length?`<p class="hint" style="margin-top:10px">最常忘的字：${hard.map(id=>esc(id.replace(/^w-/,''))+'×'+srs[id].lapses).join('、')}</p>`:''}
+<h2>每課自我考核</h2><p class="hint">通過標準：${STEPS.length-1} 個步驟都打勾、拼字／聽寫／聽力選擇題／多益模擬最佳成績都 ${PASS}% 以上、口說題都請老師批改過。</p>
+<table class="ptab"><tr><th>課次</th><th>步驟</th><th>拼字</th><th>聽寫</th><th>聽力</th><th>口說</th><th>多益</th><th>結果</th></tr>${lessons.map(k=>{const x=lessonStat(k);return `<tr><td>第 ${k} 課</td><td>${x.steps}/${x.NS}</td><td>${pv(x.sp)}</td><td>${pv(x.di)}</td><td>${pv(x.mc)}</td><td>${x.tk}/${x.tq}</td><td>${pv(x.to)}</td><td>${x.pass?'<b style="color:var(--ok)">通過 ✓</b>':'<span class="hint">進行中</span>'}</td></tr>`}).join('')}</table>
+<h2>階段考核（外部測驗）</h2><p class="hint">每個階段最後一課（第 13、38、63、88、129 課）做完後，做一次免費的 EF SET 50 分鐘測驗（efset.org，聽力＋閱讀，結果對應 CEFR），把結果記在這裡。下一次：第 ${nextCk?nextCk.b:129} 課之後。</p>
+<div class="ctl"><input id="ckDate" type="date" value="${todayS()}" style="min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 8px"><select id="ckLv" style="min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 8px">${['A1','A2','B1','B2','C1','C2'].map(x=>`<option>${x}</option>`).join('')}</select><input id="ckSc" inputmode="numeric" placeholder="分數（可不填）" style="min-height:44px;width:130px;border-radius:10px;border:1px solid var(--line);padding:0 8px"><input id="ckNote" placeholder="測驗名稱，例如 EF SET" style="min-height:44px;flex:1;min-width:160px;border-radius:10px;border:1px solid var(--line);padding:0 8px"><button class="btn main" id="ckAdd">記錄</button></div>
+${checks.length?`<table class="ptab"><tr><th>日期</th><th>當時課次</th><th>測驗</th><th>分數</th><th>CEFR</th><th></th></tr>${checks.map((c,i)=>`<tr><td>${esc(c.d)}</td><td>第 ${esc(c.n)} 課</td><td>${esc(c.t||'')}</td><td>${esc(c.s||'—')}</td><td><b>${esc(c.lv)}</b></td><td><button class="btn" data-ckdel="${i}" style="min-height:36px">刪除</button></td></tr>`).join('')}</table>`:'<p class="hint">還沒有紀錄。建議現在先做一次，當作起點。</p>'}
+<p class="hint" style="margin-top:12px">多益和 CEFR 的對照（ETS 官方最低分）：A2 約 225、B1 約 550、B2 約 785、C1 約 945。</p></div>`;
+$('#ckAdd').onclick=()=>{const c={d:$('#ckDate').value||todayS(),lv:$('#ckLv').value,s:$('#ckSc').value.trim(),t:$('#ckNote').value.trim()||'EF SET',n};checks=[...checks,c].sort((a,b)=>a.d.localeCompare(b.d));store.set('checks',checks);nbSave('checks',{type:'checks',k:'checks',list:checks});render()};
+document.querySelectorAll('[data-ckdel]').forEach(b=>b.onclick=()=>{checks.splice(+b.dataset.ckdel,1);store.set('checks',checks);nbSave('checks',{type:'checks',k:'checks',list:checks});render()})}
+
+/* ---------- 學習步驟 ---------- */
+function openTool(m){stopAll();mode=m;cur=0;revealed=false;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));render();try{$('#stage').scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}}
+const STEPS=[['srs','今日複習',0,'每天先做：把快忘記的舊單字救回來'],['words','單字',1,'認識這課的新單字，聽發音、看例句'],['read','導讀',1,'在文章裡再遇到這些字，看懂整篇'],['grammar','文法',1,'看懂文章用到的句子結構'],['practice','拼字聽力',2,'拼字記字形，聽寫和聽力題練耳朵'],['shadow','跟讀',2,'聽懂之後，模仿發音和節奏'],['drill','句型操練',3,'用固定句型換字，快速開口'],['talk','口說家教',3,'自由回答問題，請老師批改'],['toeic','多益模擬',3,'用學過的字，照多益 7 種題型做一次模擬測驗']];
+const DAYN={0:'每天',1:'第 1 天・看懂',2:'第 2 天・聽懂',3:'第 3 天・說出來＋小考'};
+let stepDone=store.get('stepDone',{});
+const stepKey=m=>m==='srs'?'srs:'+todayS():(L&&L.n?L.n:'x')+':'+m;
+const isDone=m=>!!stepDone[stepKey(m)];
+function setDone(m,v){const k=stepKey(m);if(v)stepDone[k]=Date.now();else delete stepDone[k];store.set('stepDone',stepDone);if(L&&L.n&&m!=='srs')nbSave('s-'+L.n,{type:'steps',k:String(L.n),done:STEPS.filter(x=>x[0]!=='srs'&&isDone(x[0])).map(x=>x[0])})}
+function goStep(m){const b=document.querySelector(`.tabs button[data-m="${m}"]`);if(b){b.click();try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}}}
+function firstStep(){if(dueIds().length&&!isDone('srs'))return 'srs';const s=STEPS.find(x=>x[0]!=='srs'&&!isDone(x[0]));return s?s[0]:'words'}
+function renderSteps(){{const t=$('#toolTrans'),r=$('#toolRev'),d=$('#docLink');if(t)t.setAttribute('aria-pressed',mode==='trans');if(r)r.setAttribute('aria-pressed',mode==='review');{const g=$('#toolProg');if(g)g.setAttribute('aria-pressed',mode==='prog')}if(d){if(L&&L.doc){d.href=L.doc;d.hidden=false;d.textContent=`第 ${L.n} 課講義 ↗`}else d.hidden=true}}document.querySelectorAll('.tabs button[data-m]').forEach(b=>{const c=b.querySelector('.ck');if(c)c.textContent=isDone(b.dataset.m)?'✓':''});
+const nav=$('#stepNav');if(!nav)return;const i=STEPS.findIndex(x=>x[0]===mode);if(i<0||!L||!L.n){nav.innerHTML='';return}
+const st=STEPS[i],nx=STEPS[i+1],done=isDone(mode),left=STEPS.filter(x=>x[0]!=='srs'&&!isDone(x[0])).length;
+nav.innerHTML=`<div class="sn-h">第 ${st[2]===0?0:i} 步・${st[1]}　<span class="hint">${DAYN[st[2]]}</span></div><p class="hint" style="margin:0">${st[3]}</p>
+<div class="sn-d">${STEPS.map((x,j)=>`<span class="${x[0]===mode?'on':''} ${isDone(x[0])?'ok':''}">${j} ${x[1]}${isDone(x[0])?' ✓':''}</span>`).join('')}</div>
+<div class="ctl">${nx?`<button class="btn main" id="snNext">${done?'':'完成這一步，'}下一步：${nx[1]} →</button>`:`<button class="btn main" id="snNext">${done?'本課全部完成 ✓':'完成本課 ✓'}</button>`}${done?'<button class="btn" id="snUndo">取消完成</button>':''}</div>
+${!nx&&left===0?`<p class="hint" style="margin:0">第 ${L.n} 課的 ${STEPS.length-1} 個步驟都完成了！記得每天先做「今日複習」。</p>`:''}`;
+$('#snNext').onclick=()=>{setDone(mode,true);if(nx)goStep(nx[0]);else render()};const u=$('#snUndo');if(u)u.onclick=()=>{setDone(mode,false);render()}}
+
+/* ---------- 拼字與聽力 ---------- */
+let pLast='',pMode=store.get('pMode','spell'),pQ=null,pI=0,pRes=[],pState='ask',pHint=0,pTry=0,pIpa=store.get('pIpa',true),pAuto=store.get('pAuto',true),pLesson=null,pPick=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const PM={spell:'拼字',dict:'聽寫克漏字',mcq:'聽力選擇題'};
+function clozeList(){if(L.cloze&&L.cloze.length)return L.cloze.map(([t,zh])=>{const m=String(t).match(/^(.*?)\{([^}]+)\}(.*)$/);return m?[m[1]+m[2]+m[3],zh,m[2],m[1],m[3]]:null}).filter(Boolean);
+const ws=new Set((L.words||[]).map(w=>String(w[0]).toLowerCase())),out=[];sents().forEach(x=>{const toks=[...String(x[0]).matchAll(/[A-Za-z']+/g)].filter(t=>ws.has(t[0].toLowerCase())&&t[0].length>1);if(!toks.length)return;const t=toks[Math.floor(Math.random()*toks.length)];out.push([x[0],x[1],t[0],x[0].slice(0,t.index),x[0].slice(t.index+t[0].length)])});return out}
+function pNew(list){const S=sents();pQ=list||(pMode==='spell'?shuffle(L.words.map((_,i)=>i)).slice(0,20):pMode==='dict'?shuffle(clozeList().map((_,i)=>i)).slice(0,15):shuffle(S.map((_,i)=>i)).slice(0,10));pI=0;pRes=[];pState='ask';pHint=0;pTry=0;pPick=null;pLesson=L.n}
+function pItemAt(i){return pMode==='spell'?L.words[i]:pMode==='dict'?clozeList()[i]:sents()[i]}
+function pItem(){return pItemAt(pQ[pI])}
+const pNorm=t=>String(t).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z' -]/g,'').trim();
+function pSave(){const ok=pRes.filter(r=>r.ok).length,k='p-'+L.n+'-'+pMode,best=store.get(k,0),sc=Math.round(ok/Math.max(1,pRes.length)*100);if(sc>best)store.set(k,sc);nbSave(k,{type:'practice',k:L.n+':'+pMode,score:sc,best:Math.max(sc,best),n:pRes.length,wrong:pRes.filter(r=>!r.ok).map(r=>r.label)})}
+function spellWrongToSrs(w){const id=wid(w);if(srs[id]){const t=addD(todayS(),1);if(srs[id].due>t){srs[id].due=t;srsPut(id);badge()}}}
+function renderPractice(){if(!pQ||pLesson!==L.n||!L.words)pNew();
+const head=`<div class="seg">${Object.entries(PM).map(([k,v])=>`<button data-pm="${k}" aria-pressed="${pMode===k}">${v}</button>`).join('')}</div>`;
+if(pI>=pQ.length)return pSummary(head);
+const it=pItem(),n=`${pI+1}／${pQ.length}`;
+if(pMode==='spell'){const w=it[0],pat=w.split('').map((c,i)=>i<pHint||!/[a-z]/i.test(c)?c:'_').join(' '),done=pState!=='ask',r=pRes[pI],ok=done&&r&&r.right;
+const card=done?`<div class="card wdone ${ok?'ok':'bad'}"><div class="wbig">${esc(w)}</div><div class="hint">${esc(it[1])}</div><div style="font-size:18px;font-weight:600">${esc(it[2])}</div><p class="wex">${esc(it[3])}<br><span class="hint zh">${esc(it[4])}</span></p>${canSpeak()?`<div class="ctl" style="justify-content:center;margin:0"><button class="btn" id="pW1">${ico.play}聽單字</button><button class="btn" id="pW2">${ico.play}單字＋例句</button></div>`:''}</div>`
+:`<div class="card"><div style="font-size:clamp(22px,4vw,30px);font-weight:700">${esc(it[2])}</div>${pIpa?`<div class="hint">${esc(it[1])}</div>`:''}<div class="pat2">${esc(pat)}</div><div class="hint">${w.length} 個字母</div></div>`;
+let fb='';
+if(!done&&pTry===1)fb=`<div class="fb sbad"><p><b>還差一點，再試一次</b>（還有 1 次機會）</p><div class="srow"><span class="hint">你拼的：</span>${spellRows(w,pLast).user}</div><p class="hint">紅色是拼錯的字母，紅色底線 _ 是少了字母，劃掉的是多打的。可以先按「聽發音」或「慢速」再聽一次。</p></div>`;
+if(done){const rows=spellRows(w,pLast);fb=`<div class="fb ${ok?'sok':'sbad'}"><p><b>${ok?(pTry||pHint?'✓ 答對了（有用提示或第二次才對）':'✓ 答對了！'):(pLast.trim()?'✗ 拼錯了，訂正如下':'正確拼法')}</b></p>${pLast.trim()&&!r.exact?`<div class="srow"><span class="hint">你拼的：</span>${rows.user}</div><div class="srow"><span class="hint">正確拼法：</span>${rows.fix}</div>`:''}</div>`}
+$('#stage').innerHTML=`${head}<div class="tag">拼字・第 ${n} 題・看中文、聽發音，拼出英文</div>${card}
+<input class="spin ${done?(ok?'ok':'bad'):(pTry===1?'bad':'')}" id="pIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在這裡拼出英文" value="${esc(pLast)}" ${done?'disabled':''}>
+${fb}<div class="ctl" style="justify-content:center">${!done&&canSpeak()?`<button class="btn" id="pPlay">${ico.play}聽發音</button><button class="btn" id="pSlow">${ico.play}慢速</button>`:''}${!done?`<button class="btn main" id="pChk">檢查（Enter）</button><button class="btn" id="pHint">提示一個字母</button><button class="btn" id="pGive">看答案</button>`:`<button class="btn main" id="pNext">下一題（Enter）</button>`}</div><div id="pFb"></div>
+<div class="ctl"><label class="hint"><input type="checkbox" id="pIpaT" ${pIpa?'checked':''}> 顯示音標</label><label class="hint"><input type="checkbox" id="pAutoT" ${pAuto?'checked':''}> 每題自動播發音</label></div><div id="res"></div>`;
+{const a=$('#pW1');if(a)a.onclick=()=>play(w+'.');const b2=$('#pW2');if(b2)b2.onclick=()=>playWordEx(w,it[3],false)}}
+else if(pMode==='dict'){const done=pState!=='ask',r=pRes[pI],ok=done&&r&&r.right,a=it[2],hintPat=a.split('').map((c,k)=>k<pHint?c:'_').join(' ');
+const blank=done?`<span class="cfill ${ok?'ok':'bad'}">${esc(a)}</span>`:`<span class="blank cblank">${esc(hintPat)}</span>`;
+let fb='';if(!done&&pTry===1)fb=`<div class="fb sbad"><p><b>還差一點，再聽一次試試</b>（還有 1 次機會）</p><div class="srow"><span class="hint">你填的：</span>${spellRows(a,pLast).user}</div></div>`;
+if(done){const rows=spellRows(a,pLast);fb=`<div class="fb ${ok?'sok':'sbad'}"><p><b>${ok?(pTry||pHint?'✓ 答對了（有用提示或第二次才對）':'✓ 答對了！'):(pLast.trim()?'✗ 填錯了，訂正如下':'正確答案')}</b></p>${pLast.trim()&&!ok?`<div class="srow"><span class="hint">你填的：</span>${rows.user}</div><div class="srow"><span class="hint">正確答案：</span>${rows.fix}</div>`:''}<p class="hint zh" style="margin-top:8px">${esc(it[1])}</p></div>`}
+$('#stage').innerHTML=`${head}<div class="tag">聽寫克漏字・第 ${n} 題・聽整句，填入空格的字</div>
+<div class="card csent"><p class="csline">${esc(it[3])}${blank}${esc(it[4])}</p><div class="hint">${a.length} 個字母</div></div>
+<div class="ctl" style="justify-content:center">${canSpeak()?`<button class="btn ${done?'':'main'}" id="pPlay">${ico.play}播放</button><button class="btn" id="pSlow">${ico.play}慢速播放</button>`:'<p class="hint">這裡無法播放聲音，請改用其他瀏覽器或聲音選項。</p>'}</div>
+<input class="spin ${done?(ok?'ok':'bad'):(pTry===1?'bad':'')}" id="pIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填入空格的字" value="${esc(pLast)}" ${done?'disabled':''}>
+${fb}<div class="ctl" style="justify-content:center">${!done?'<button class="btn main" id="pChk">檢查（Enter）</button><button class="btn" id="pHint">提示一個字母</button><button class="btn" id="pGive">看答案</button>':'<button class="btn main" id="pNext">下一題（Enter）</button>'}</div><div id="pFb"></div><div id="res"></div>`}
+else{const S=sents();if(!pPick){const others=shuffle(S.map((_,i)=>i).filter(i=>i!==pQ[pI])).slice(0,3);pPick=shuffle([pQ[pI],...others])}
+$('#stage').innerHTML=`${head}<div class="tag">聽力選擇題・第 ${n} 題・只聽聲音，選出正確的中文意思</div>
+<div class="ctl" style="justify-content:center">${canSpeak()?`<button class="btn main" id="pPlay">${ico.play}播放</button><button class="btn" id="pSlow">${ico.play}慢速播放</button>`:'<p class="hint">這裡無法播放聲音。</p>'}</div>
+<div class="opt">${pPick.map(i=>`<button data-op="${i}" class="${pState!=='ask'?(i===pQ[pI]?'ok':(pRes[pI]&&pRes[pI].pick===i?'bad':'')):''}" ${pState!=='ask'?'disabled':''}><span class="zh-keep">${esc(S[i][1])}</span></button>`).join('')}</div>
+<div id="pFb">${pState!=='ask'?`<div class="fb"><p style="font-size:19px">${esc(it[0])}</p></div>`:''}</div>${pState!=='ask'?'<div class="ctl"><button class="btn main" id="pNext">下一題（Enter）</button></div>':''}<div id="res"></div>`}
+$('#below').innerHTML=`<p class="hint" style="margin-top:16px">${pMode==='spell'?'拼錯的字如果已經在「今日複習」裡，會排到明天再複習一次。':pMode==='dict'?'克漏字像 FSI 句型練習：同一個句型換字反覆聽，聽不出來的字常常是連音或弱讀，用慢速多聽幾次。':'答錯也沒關係，看英文原句，再按播放多聽幾次。'}　本課最佳成績：${store.get('p-'+L.n+'-'+pMode,0)}%</p>`;
+pWire(it)}
+function pWire(it){document.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{pMode=b.dataset.pm;store.set('pMode',pMode);stopAll();pNew();render()});
+const say1=r=>play(pMode==='spell'?it[0]:it[0],r);const p=$('#pPlay');if(p)p.onclick=()=>say1();const sl=$('#pSlow');if(sl)sl.onclick=()=>say1(0.7);
+const inp=$('#pIn');if(inp&&pState==='ask'){setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(e){}},50);inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();pCheck()}}}
+const c=$('#pChk');if(c)c.onclick=()=>pCheck(false);const g=$('#pGive');if(g)g.onclick=()=>pCheck(true);const h=$('#pHint');if(h)h.onclick=()=>{pHint=Math.min((pMode==='dict'?it[2]:it[0]).length,pHint+1);const v=inp?inp.value:'';render();const ni=$('#pIn');if(ni){ni.value=v}};
+const nx=$('#pNext');if(nx){nx.onclick=pNextQ;setTimeout(()=>{try{nx.focus({preventScroll:true})}catch(e){}},50)}
+document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>pChoose(+b.dataset.op));
+const it1=$('#pIpaT');if(it1)it1.onchange=e=>{pIpa=e.target.checked;store.set('pIpa',pIpa);render()};const at=$('#pAutoT');if(at)at.onchange=e=>{pAuto=e.target.checked;store.set('pAuto',pAuto)};
+if(pState==='ask'&&pTry===0&&!pAuto0[pMode+pI]&&(pMode!=='spell'||pAuto)&&canSpeak()){pAuto0[pMode+pI]=1;say1()}}
+let pAuto0={};
+function spellRows(target,got){const t=[...target],g=[...String(got||'').trim()],T=t.map(c=>c.toLowerCase()),G=g.map(c=>c.toLowerCase()),n=t.length,m=g.length,D=[];for(let i=0;i<=n;i++){D[i]=[];for(let j=0;j<=m;j++)D[i][j]=i&&j?Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(T[i-1]===G[j-1]?0:1)):i+j}
+const ops=[];let i=n,j=m;while(i>0||j>0){if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(T[i-1]===G[j-1]?0:1)){ops.push([T[i-1]===G[j-1]?'m':'s',t[i-1],g[j-1]]);i--;j--}else if(i>0&&D[i][j]===D[i-1][j]+1){ops.push(['d',t[i-1],null]);i--}else{ops.push(['i',null,g[j-1]]);j--}}ops.reverse();
+const sp=(c,k)=>`<span class="lt ${k}">${esc(c)}</span>`;
+return {user:ops.map(([o,a,b])=>o==='m'?sp(b,'ok'):o==='s'?sp(b,'bad'):o==='i'?sp(b,'bad del'):sp('_','bad')).join(''),fix:ops.filter(x=>x[0]!=='i').map(([o,a])=>sp(a,o==='m'?'ok':'bad fixl')).join('')}}
+function letterDiff(target,got){const t=target.split(''),g=String(got||'').split('');return t.map((c,i)=>`<span class="lt ${g[i]&&g[i].toLowerCase()===c.toLowerCase()?'ok':'bad'}">${esc(c)}</span>`).join('')}
+function pCheck(give){const it=pItem(),v=($('#pIn')||{}).value||'';pLast=v;if(!give&&!v.trim())return;
+if(pMode==='spell'){const ok=!give&&pNorm(v)===pNorm(it[0]);if(!ok&&!give&&pTry===0){pTry=1;render();const ni=$('#pIn');if(ni){ni.focus({preventScroll:true});ni.select()}return}
+pRes[pI]={ok:ok&&pHint===0&&pTry===0,right:ok,exact:ok,label:it[0]};if(!pRes[pI].ok)spellWrongToSrs(it[0]);pState='done';render();if(canSpeak())playWordEx(it[0],it[3],false)}
+else{const ok=!give&&pNorm(v)===pNorm(it[2]);if(!ok&&!give&&pTry===0){pTry=1;render();const ni=$('#pIn');if(ni){ni.focus({preventScroll:true});ni.select()}if(canSpeak())play(it[0]);return}
+pRes[pI]={ok:ok&&pHint===0&&pTry===0,right:ok,label:it[0]};if(!ok)spellWrongToSrs(it[2]);pState='done';render();if(canSpeak())play(it[0])}}
+function pChoose(i){const it=pItem(),ok=i===pQ[pI];pRes[pI]={ok,label:it[0],pick:i};pState='done';render();if(canSpeak())play(it[0])}
+function pNextQ(){pLast='';pI++;pState='ask';pHint=0;pTry=0;pPick=null;if(pI>=pQ.length)pSave();render()}
+function pSummary(head){const ok=pRes.filter(r=>r.ok).length,sc=Math.round(ok/Math.max(1,pRes.length)*100),wrong=pQ.filter((q,i)=>pRes[i]&&!pRes[i].ok);
+$('#stage').innerHTML=`${head}<div class="tag">${PM[pMode]}・本輪完成</div><div class="card"><div class="big">${sc}%</div><div>答對 ${ok}／${pRes.length}${pMode==='spell'?'（第一次就拼對、沒用提示才算）':''}</div></div><div class="ctl" style="justify-content:center">${wrong.length?'<button class="btn main" id="pRetry">錯的再練一次</button>':''}<button class="btn" id="pAgain">再來一輪</button></div><div id="res"></div>`;
+$('#below').innerHTML=wrong.length?`<div class="rv"><h2>要加強的${pMode==='spell'?'字':'句子'}</h2>${wrong.map(q=>{const x=pItemAt(q);return `<div class="rvi"><div class="q">${esc(x[0])}</div><p class="hint">${esc(pMode==='spell'?x[2]:x[1])}</p><div class="ctl"><button class="btn" data-rp="${esc(x[0])}" ${canSpeak()?'':'hidden'}>${ico.play}聽</button></div></div>`}).join('')}</div>`:'<p class="hint" style="margin-top:16px">全部答對，太棒了！</p>';
+document.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{pMode=b.dataset.pm;store.set('pMode',pMode);pNew();render()});
+const rt=$('#pRetry');if(rt)rt.onclick=()=>{pNew(shuffle(wrong));pAuto0={};render()};$('#pAgain').onclick=()=>{pNew();pAuto0={};render()};
+document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>play(b.dataset.rp))}
+document.addEventListener('keydown',e=>{if(mode==='practice'&&pState==='done'&&e.key==='Enter'&&!/TEXTAREA/.test(e.target.tagName)){const nx=$('#pNext');if(nx){e.preventDefault();pNextQ()}}});
+
+/* ---------- 翻譯 ---------- */
+let DICT=null;fetch('ngsl.json').then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d))DICT=d}).catch(()=>{});
+let trHist=store.get('trHist',[]),trTone=store.get('trTone','normal'),trCur=null;
+const TONES={normal:'一般',casual:'口語',formal:'正式'};
+const isZh=t=>/[㐀-鿿]/.test(t);
+const trTone4=t=>isZh(t)?trTone:'normal';
+function lemmas(w){const c=[w],add=x=>{if(x&&x.length>1&&!c.includes(x))c.push(x)};const irr={went:'go',gone:'go',was:'be',were:'be',been:'be',is:'be',are:'be',am:'be',had:'have',has:'have',did:'do',does:'do',done:'do',said:'say',made:'make',took:'take',taken:'take',came:'come',saw:'see',seen:'see',knew:'know',known:'know',got:'get',gave:'give',given:'give',found:'find',thought:'think',told:'tell',became:'become',left:'leave',felt:'feel',brought:'bring',began:'begin',kept:'keep',held:'hold',wrote:'write',written:'write',stood:'stand',heard:'hear',met:'meet',ran:'run',paid:'pay',sat:'sit',spoke:'speak',spoken:'speak',lay:'lie',led:'lead',read:'read',grew:'grow',lost:'lose',fell:'fall',sent:'send',built:'build',understood:'understand',drew:'draw',broke:'break',broken:'break',spent:'spend',rose:'rise',drove:'drive',bought:'buy',wore:'wear',chose:'choose',sought:'seek',threw:'throw',caught:'catch',dealt:'deal',won:'win',forgot:'forget',ate:'eat',taught:'teach',fought:'fight',men:'man',women:'woman',children:'child',people:'people',better:'good',best:'good',worse:'bad',worst:'bad'};if(irr[w])add(irr[w]);
+if(w.endsWith('ies'))add(w.slice(0,-3)+'y');if(w.endsWith('ied'))add(w.slice(0,-3)+'y');if(w.endsWith('es'))add(w.slice(0,-2));if(w.endsWith('s'))add(w.slice(0,-1));
+for(const suf of['ing','ed']){if(w.endsWith(suf)){const b=w.slice(0,-suf.length);add(b);add(b+'e');if(b.length>2&&b[b.length-1]===b[b.length-2])add(b.slice(0,-1))}}
+if(w.endsWith('ly'))add(w.slice(0,-2));return c}
+function dictHit(t){if(!DICT)return null;const w=t.trim().toLowerCase().replace(/[.,!?]+$/,'');if(!/^[a-z][a-z'-]*$/.test(w))return null;for(const c of lemmas(w)){const d=DICT.find(x=>x[0].toLowerCase()===c);if(d)return c===w?d:[...d,w]}return null}
+function renderTrans(){const draft=store.get('trDraft','');
+$('#stage').innerHTML=`<div class="tag">翻譯・中文 ↔ 英文（自動判斷）</div><textarea id="trIn" placeholder="輸入或貼上任何中文或英文，例如：我明天可以晚一點到公司嗎？" style="min-height:110px">${esc(draft)}</textarea>
+<div class="ctl">${dict?`<button class="btn talk${listening?' on':''}" id="trMic">${ico.mic}${listening?'說完了':'用說的'}</button>`:''}<label class="hint">中翻英語氣 <select id="trTone" style="min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:var(--bg)">${Object.entries(TONES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><button class="btn main" id="trGo">翻譯</button><button class="btn" id="trClr">清除</button></div><div id="trOut"></div><div id="res"></div>`;
+$('#trTone').value=trTone;$('#trTone').onchange=e=>{trTone=e.target.value;store.set('trTone',trTone)};
+$('#trIn').oninput=e=>store.set('trDraft',e.target.value);
+$('#trIn').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();translate(false)}};
+$('#trGo').onclick=()=>translate(false);$('#trClr').onclick=()=>{store.set('trDraft','');trCur=null;render()};
+const m=$('#trMic');if(m)m.onclick=micToggle;
+renderTrHist();if(trCur)drawTr(trCur.v,trCur.k,true)}
+function trDocId(x){return 't-'+hash(x.k+'|'+(x.tone||'normal'))}
+function trDel(list){const ids=new Set(list.map(trDocId));trHist=trHist.filter(x=>!ids.has(trDocId(x)));store.set('trHist',trHist);if(db)ids.forEach(id=>{try{db.doc('notebook/'+id).delete().catch(()=>{})}catch(e){}});if(trCur&&ids.has(trDocId(trCur)))trCur=null}
+let trAsk=false;
+function renderTrHist(){if(!trHist.length){$('#below').innerHTML='<p class="hint" style="margin-top:16px">翻過的句子會存在這裡（雲端），再翻同一句不會再花 Token。快捷鍵：Ctrl＋Enter 翻譯。</p>';return}
+$('#below').innerHTML=`<div class="rv"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h2 style="margin:0">翻譯紀錄（${trHist.length}）</h2>${trAsk?`<span class="ctl"><span>確定刪除全部 ${trHist.length} 筆紀錄？刪除後無法復原。</span><button class="btn r0" id="trAllYes">確定刪除</button><button class="btn" id="trAllNo">取消</button></span>`:'<button class="btn" id="trAll">清除全部紀錄</button>'}</div>
+${trHist.slice(0,60).map((x,i)=>`<div class="row" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span class="n">${i+1}</span><button data-th="${i}" style="all:unset;cursor:pointer;display:block"><span class="t">${esc(x.k)}</span><br><span class="hint">${esc(x.v.translation||'')}</span></button><button class="ibtn" data-td="${i}" aria-label="刪除這筆" title="刪除這筆" style="border-color:var(--line)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}${trHist.length>60?`<p class="hint">只顯示最近 60 筆，共 ${trHist.length} 筆。</p>`:''}</div>`;
+document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const x=trHist[+b.dataset.th];store.set('trDraft',x.k);trCur=x;render();window.scrollTo({top:0,behavior:'smooth'})});
+document.querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>{trDel([trHist[+b.dataset.td]]);renderTrHist();if(!trCur){const o=$('#trOut');if(o)o.innerHTML=''}});
+const a=$('#trAll');if(a)a.onclick=()=>{trAsk=true;renderTrHist()};const n=$('#trAllNo');if(n)n.onclick=()=>{trAsk=false;renderTrHist()};
+const y=$('#trAllYes');if(y)y.onclick=()=>{trDel(trHist.slice());trAsk=false;const o=$('#trOut');if(o)o.innerHTML='';renderTrHist();setStage('翻譯紀錄已全部清除')}}
+function enText(v,k){return v.dir==='zh2en'?v.translation:k}
+function drawTr(v,k,cached){const o=$('#trOut');if(!o)return;const en=enText(v,k),kw=Array.isArray(v.keywords)?v.keywords:[],alts=Array.isArray(v.alts)?v.alts:[],notes=Array.isArray(v.notes)?v.notes:[];
+o.innerHTML=`<div class="fb trout"><h3>${v.dir==='zh2en'?'英文翻譯':'中文翻譯'}${cached?'（已存，不花 Token）':''}</h3><div class="trbig">${esc(v.translation||'')}</div><div class="ctl">${canSpeak()&&en?`<button class="btn" id="trPlay">${ico.play}${v.dir==='zh2en'?'聽英文':'聽原文'}</button>`:''}<button class="btn" id="trCopy">複製翻譯</button></div>
+${alts.length?`<h3>其他說法</h3>${alts.map((a,i)=>`<div class="alt"><button class="ibtn" data-ta="${i}" ${canSpeak()?'':'hidden'}>${ico.play}</button><div><div class="ae">${esc(a[0]||'')}</div><div class="az">${esc(a[1]||'')}</div></div></div>`).join('')}`:''}
+${kw.length?`<h3>重點單字</h3><div class="kw">${kw.map(x=>`<b>${esc(x[0]||'')}</b><span>${esc(x[1]||'')}</span>`).join('')}</div>`:''}
+${notes.length?`<h3>老師說明</h3>${notes.map(n=>`<p>・${esc(n)}</p>`).join('')}`:''}</div>`;
+const p=$('#trPlay');if(p)p.onclick=()=>play(en);
+$('#trCopy').onclick=()=>navigator.clipboard.writeText(v.translation||'').then(()=>setStage('已複製'),()=>setStage('複製失敗，請手動選取'));
+document.querySelectorAll('[data-ta]').forEach(b=>b.onclick=()=>play(alts[+b.dataset.ta][0]))}
+function drawDict(d,k){const o=$('#trOut');if(!o)return;const[ex,exz]=String(d[3]||'').split('｜');
+o.innerHTML=`<div class="fb trout"><h3>單字表查到了（第 ${DICT.findIndex(x=>x[0]===d[0])+1} 個高頻字，不花 Token）</h3><div class="trbig">${esc(d[0])} <span class="hint" style="font-size:16px">${esc(d[1])}</span></div>${d[4]?`<p class="hint" style="margin:0">你查的 ${esc(d[4])} 是 ${esc(d[0])} 的變化形</p>`:''}<p style="font-size:19px">${esc(d[2])}</p><p>${esc(ex||'')}<br><span class="hint">${esc(exz||'')}</span></p><div class="ctl">${canSpeak()?`<button class="btn" id="dPlay">${ico.play}聽發音</button>`:''}${ask?'<button class="btn" id="dMore">請老師用句子解釋</button>':''}</div></div>`;
+const p=$('#dPlay');if(p)p.onclick=()=>playWordEx(d[0],ex||'',false);const m=$('#dMore');if(m)m.onclick=()=>translate(true)}
+async function translate(force){const k=($('#trIn').value||'').trim();if(!k)return;if(k.length>1500){setStage('一次最多 1500 字，請分段翻譯');return}store.set('trDraft',k);
+const tone=trTone4(k),hit=trHist.find(x=>x.k===k&&(x.tone||'normal')===tone);if(hit&&!force){trCur=hit;return drawTr(hit.v,k,true)}
+if(!force){const d=dictHit(k);if(d)return drawDict(d,k)}
+if(!ask){$('#trOut').innerHTML='<div class="fb"><p>翻譯功能目前無法使用（需要在 Claude 裡打開這個頁面）。</p></div>';return}
+$('#trOut').innerHTML='<div class="fb"><p>翻譯中…</p></div>';const zh=isZh(k);
+const prompt=zh?`你是專業的中英翻譯兼英文家教，學生英文程度 CEFR A1–A2，母語繁體中文（台灣）。把下面的中文翻成自然、道地的英文，語氣：${TONES[tone]}。用字盡量簡單但要是母語人士真的會說的。只回傳 JSON：{"dir":"zh2en","translation":"英文翻譯","alts":[["另一種英文說法","繁中一句說明語氣或用法差別"]],"keywords":[["英文單字或片語","中文意思"]],"notes":["繁中一句重點說明"]}；alts 最多 2 個，keywords 最多 5 個，notes 最多 2 個。\n中文：${k}`
+:`你是專業的英中翻譯兼英文家教，學生英文程度 CEFR A1–A2，母語繁體中文（台灣）。把下面的英文翻成自然的繁體中文（台灣用語）。只回傳 JSON：{"dir":"en2zh","translation":"中文翻譯","keywords":[["原文中的英文單字或片語","中文意思"]],"notes":["繁中一句文法或用法說明"]}；keywords 最多 6 個（挑學生可能不懂的），notes 最多 2 個。\n英文：${k}`;
+try{const v=await ask.json(prompt,{modelTier:'default'});if(!v||!v.translation)throw 0;v.dir=zh?'zh2en':'en2zh';const e={k,tone,v,at:Date.now()};trHist=[e,...trHist.filter(x=>!(x.k===k&&(x.tone||'normal')===tone))].slice(0,300);store.set('trHist',trHist);nbSave(trDocId({k,tone}),{type:'tr',k,tone,v});trCur=e;if(mode==='trans'){drawTr(v,k,false);renderTrHist()}}
+catch(e){const o=$('#trOut');if(o)o.innerHTML=`<div class="fb"><p>${e&&e.code==='rate_limited'?'翻譯太頻繁了，請過一分鐘再試。':'這次翻譯沒有成功，請再按一次。'}</p></div>`}}
+
+/* ---------- 艾賓浩斯間隔複習 ---------- */
+const IV=[1,2,4,7,15,30,60,120];
+const pad=n=>String(n).padStart(2,'0');const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayS=()=>fmtD(new Date());const addD=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return fmtD(new Date(y,m-1,d+n))};
+const dDiff=(a,b)=>{const p=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
+const wid=w=>'w-'+String(w).toLowerCase().replace(/[^a-z0-9]/g,'_');
+let srs=store.get('srs',{}),srsMeta=store.get('srsMeta',{enrolled:{}}),srsQ=null,srsI=0,srsBack=false,srsDone=0;
+function wordData(w){for(const l of LESSONS){const x=l.words.find(z=>z[0]===w);if(x)return x}return[w,'','','','']}
+function srsPut(id){store.set('srs',srs);if(db)try{db.doc('srs/'+id).set({...srs[id],at:Date.now()}).catch(()=>{})}catch(e){}}
+function metaPut(){store.set('srsMeta',srsMeta);if(db)try{db.doc('srs/meta').set({...srsMeta,at:Date.now()}).catch(()=>{})}catch(e){}}
+function enroll(n,start){const l=LESSONS.find(x=>x.n===n);if(!l)return;l.words.forEach(w=>{const id=wid(w[0]);if(!srs[id]){srs[id]={w:w[0],n,box:0,due:addD(start,1),last:start,lapses:0};srsPut(id)}});srsMeta.enrolled[n]=start;metaPut()}
+function autoEnroll(){let ch=false;for(const l of LESSONS){if(l.date&&!srsMeta.enrolled[l.n]&&dDiff(l.date,todayS())>=2){enroll(l.n,addD(l.date,2));ch=true}}return ch}
+const dueIds=()=>Object.keys(srs).filter(id=>id!=='meta'&&srs[id].due<=todayS()).sort((a,b)=>srs[a].due.localeCompare(srs[b].due)||srs[b].lapses-srs[a].lapses);
+function badge(){const n=dueIds().length;$('#srsBadge').textContent=n?String(n):''}
+function srsRate(id,q){const s=srs[id],t=todayS();if(q===0){s.box=0;s.lapses=(s.lapses||0)+1;s.due=addD(t,1);srsQ.push(id)}else if(q===1){s.due=addD(t,1)}else{s.box=Math.min(s.box+(q===3?2:1),IV.length-1);s.due=addD(t,IV[s.box])}s.last=t;srsPut(id);srsDone++;srsI++;srsBack=false;badge();renderSrs()}
+const nextLabel=(id,q)=>{const s=srs[id];if(q<2)return '明天';const b=Math.min(s.box+(q===3?2:1),IV.length-1);return IV[b]+' 天後'};
+function renderSrs(){autoEnroll();badge();const due=dueIds();if(!srsQ){srsQ=due.slice();srsI=0;srsDone=0}
+const total=Object.keys(srs).length,mastered=Object.values(srs).filter(s=>s.box>=5).length;
+const notIn=LESSONS.filter(l=>!srsMeta.enrolled[l.n]);
+const id=srsQ[srsI];
+if(!id){const fc=[...Array(7)].map((_,i)=>{const d=addD(todayS(),i+1);return Object.values(srs).filter(s=>s.due===d).length}),mx=Math.max(1,...fc);
+$('#stage').innerHTML=`<div class="tag">今日複習・艾賓浩斯間隔（1、2、4、7、15、30、60、120 天）</div><div class="en">${srsDone?`今天複習完了，共 ${srsDone} 次。`:total?'今天沒有要複習的字。':'還沒有單字進入複習。'}</div><p class="hint" style="margin:0">${total?`複習中的單字 ${total} 個，已熟記（間隔 30 天以上）${mastered} 個。`:'每一課上完 3 天的學習後，單字會自動加入複習；也可以現在手動加入。'}</p>${total?`<div><div class="hint" style="margin-bottom:22px">接下來 7 天要複習的字數</div><div class="bars">${fc.map(v=>`<div style="height:${Math.round(v/mx*100)}%"><span>${v}</span></div>`).join('')}</div><div class="blab">${[...Array(7)].map((_,i)=>{const d=addD(todayS(),i+1);return `<span>${d.slice(5).replace('-','/')}</span>`}).join('')}</div></div>`:''}${notIn.length?`<div class="ctl">${notIn.map(l=>`<button class="btn" data-enr="${l.n}">現在加入：第 ${esc(l.n)} 課（${l.words.length} 字）</button>`).join('')}</div>`:''}<div id="res"></div>`;
+document.querySelectorAll('[data-enr]').forEach(b=>b.onclick=()=>{enroll(+b.dataset.enr,addD(todayS(),-1));srsQ=null;render()});
+const worst=Object.values(srs).filter(s=>s.lapses>0).sort((a,b)=>b.lapses-a.lapses).slice(0,12);
+$('#below').innerHTML=worst.length?`<div class="rv"><h2>最常忘記的字</h2>${worst.map(s=>{const w=wordData(s.w);return `<div class="rvi"><div class="q">${esc(s.w)} <span class="hint">${esc(w[1])}</span></div><p>${esc(w[2])}</p><p class="hint">忘了 ${s.lapses} 次・下次複習 ${esc(s.due.slice(5).replace('-','/'))}</p></div>`}).join('')}</div>`:'';return}
+const s=srs[id],w=wordData(s.w);
+$('#stage').innerHTML=`<div class="tag">今日複習・${srsI+1}／${srsQ.length}・第 ${esc(s.n)} 課・${s.box?`上次間隔 ${IV[Math.max(0,s.box-1)]} 天`:'第一次複習'}</div>
+<div class="card"><div class="big">${esc(s.w)}</div>${srsBack?`<div class="hint">${esc(w[1])}</div><div style="font-size:22px;font-weight:600">${esc(w[2])}</div><div>${esc(w[3])}</div><div class="hint">${esc(w[4])}</div>`:'<div class="hint">先在心裡說出中文意思和一個例句，再看答案</div>'}</div>
+<div class="ctl" style="justify-content:center"><button class="btn" id="srsPlay" ${canSpeak()?'':'hidden'}>${ico.play}聽發音</button>${srsBack?`<button class="btn" id="srsEx" ${canSpeak()?'':'hidden'}>${ico.play}聽例句</button>`:'<button class="btn main" id="srsShow">顯示答案（空白鍵）</button>'}</div>
+${srsBack?`<div class="rate4"><button class="btn r0" data-q="0">1 忘了<small>${nextLabel(id,0)}再考</small></button><button class="btn" data-q="1">2 模糊<small>${nextLabel(id,1)}再考</small></button><button class="btn" data-q="2">3 記得<small>${nextLabel(id,2)}</small></button><button class="btn r3" data-q="3">4 很簡單<small>${nextLabel(id,3)}</small></button></div>`:''}<div id="res"></div>`;
+$('#below').innerHTML='<p class="hint" style="margin-top:16px">快捷鍵：空白鍵看答案，1–4 評分。照實評分最有效：忘了就按「忘了」，系統會讓它更快再出現。</p>';
+const sp=$('#srsPlay');if(sp)sp.onclick=()=>play(`${s.w}.`);const se=$('#srsEx');if(se)se.onclick=()=>playWordEx(s.w,w[3],false);
+const sh=$('#srsShow');if(sh)sh.onclick=()=>{srsBack=true;renderSrs()};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>srsRate(id,+b.dataset.q))}
+document.addEventListener('keydown',e=>{if(mode!=='srs'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const id=srsQ&&srsQ[srsI];if(!id)return;if(e.code==='Space'&&!srsBack){e.preventDefault();srsBack=true;renderSrs()}else if(srsBack&&/^[1-4]$/.test(e.key))srsRate(id,+e.key-1)});
+async function loadSrs(){try{const snap=await db.collection('srs').get();let ch=false;snap.docs.forEach(doc=>{const v=doc.data();if(!v)return;if(doc.id==='meta'){srsMeta={enrolled:{...(v.enrolled||{}),...srsMeta.enrolled}};return}const loc=srs[doc.id];if(!loc||(v.at||0)>(loc.at||0)||(v.last||'')>(loc.last||'')){const{at,...rest}=v;srs[doc.id]=rest;ch=true}});
+for(const id of Object.keys(srs))if(!snap.docs.some(d=>d.id===id))srsPut(id);if(!snap.docs.some(d=>d.id==='meta')&&Object.keys(srsMeta.enrolled).length)metaPut();
+store.set('srs',srs);store.set('srsMeta',srsMeta);srsQ=null;badge();if(mode==='srs')render()}catch(e){}}
+
+/* ---------- 文法重點 ---------- */
+const gMore=store.get('gmore',{});
+function gExamples(){const g=L.grammar[cur];return g.ex.concat(gMore[L.n+':'+cur]||[])}
+function renderGrammar(){const G=L.grammar||[];if(!G.length){$('#stage').innerHTML='<div class="tag">文法重點</div><p>這一課沒有文法重點。</p>';$('#below').innerHTML='';return}
+const g=G[cur],E=gExamples();
+$('#stage').innerHTML=`<div class="tag">文法重點・${cur+1}／${G.length}</div><div class="en">${esc(g.title)}</div><p style="margin:0">${esc(g.explain)}</p><div class="pat">${esc(g.pattern)}</div><div class="alts" id="gEx">${E.map((x,i)=>`<div class="alt ex" data-g="${i}"><button class="ibtn" data-gp="${i}" aria-label="播放" ${canSpeak()?'':'hidden'}>${ico.play}</button><div><div class="ae">${esc(x[0])}</div><div class="az zh">${esc(x[1]||'')}</div></div></div>`).join('')}</div>${g.wrong?`<div class="note">常見錯誤：<span class="wrong">${esc(g.wrong[0])}</span> → <span class="right">${esc(g.wrong[1])}</span><br><span class="hint">${esc(g.wrong[2]||'')}</span></div>`:''}<div class="ctl" id="ctl"></div><div id="res"></div>`;
+$('#below').innerHTML='<div class="list">'+G.map((x,i)=>`<button class="row${i===cur?' cur':''}" data-i="${i}"><span class="n">${i+1}</span><span><span class="t">${esc(x.title)}</span><br><span class="hint">${esc(x.pattern)}</span></span></button>`).join('')+'</div>';
+document.querySelectorAll('.row').forEach(r=>r.onclick=()=>{stopAll();cur=+r.dataset.i;render()});
+document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>play(gExamples()[+b.dataset.gp][0]));renderCtl()}
+async function playGrammar(){const E=gExamples();const id=await begin();do{await sayLines(E.map(x=>x[0]),i=>document.querySelectorAll('.ex').forEach((el,k)=>el.classList.toggle('cur',k===i)));if(!loop||!live(id))break;await wait(1500)}while(live(id));if(live(id)){auto=false;renderCtl()}}
+async function moreGrammar(){if(!ask)return;const g=L.grammar[cur],k=L.n+':'+cur;setStage('老師想例句中…');
+try{const v=await ask.json(`你是英文家教，學生程度 CEFR A1–A2，母語繁體中文（台灣）。文法重點：${g.title}（${g.pattern}）。說明：${g.explain}\n已經有的例句：${gExamples().map(x=>x[0]).join(' / ')}\n請再給 3 個新的、生活或職場常用、A2 程度的例句，不要重複。只回傳 JSON 陣列：[["英文句子","繁體中文翻譯"], ...]`,{modelTier:'quick'});
+const list=(Array.isArray(v)?v:[]).filter(a=>Array.isArray(a)&&a[0]).map(a=>[String(a[0]),String(a[1]||'')]);if(!list.length)throw 0;gMore[k]=(gMore[k]||[]).concat(list);store.set('gmore',gMore);render()}catch(e){setStage(e&&e.code==='rate_limited'?'老師有點忙，請稍後再試':'這次沒有成功，請再按一次')}}
+
+/* ---------- 句型操練（FSI） ---------- */
+const DT={sub:'替換練習：用提示詞替換句子裡的對應部分',trans:'轉換練習：照提示改變句型（人稱、肯定、否定、問句）',exp:'擴展練習：把提示詞加進句子',resp:'問答練習：聽問題，用提示詞完整回答'};
+let revealed=false;
+const CUEZH={question:'轉換疑問句',q:'轉換疑問句',not:'轉換否定句',negative:'轉換否定句',neg:'轉換否定句',affirm:'轉換肯定句',positive:'轉換肯定句',pos:'轉換肯定句'};
+const CUEEN={question:'Make it a question.',q:'Make it a question.',not:'Make it negative.',negative:'Make it negative.',neg:'Make it negative.',affirm:'Make it positive.',positive:'Make it positive.',pos:'Make it positive.'};
+function cueTxt(d){if(d.t!=='trans')return d.cue;const k=String(d.cue).toLowerCase();return CUEZH[k]||('主詞換成 '+d.cue)}
+function cueSay(d){if(d.t!=='trans')return d.cue;return CUEEN[String(d.cue).toLowerCase()]||d.cue}
+function renderDrill(){const D=L.drills||[];if(!D.length){$('#stage').innerHTML='<div class="tag">句型操練</div><p>這一課沒有句型操練。</p>';$('#below').innerHTML='';return}
+const d=D[cur];
+$('#stage').innerHTML=`<div class="tag">句型操練（FSI）・第 ${cur+1}／${D.length} 題・${esc((DT[d.t]||'').split('：')[0])}</div><div class="hint">${esc(DT[d.t]||'')}</div><div class="en">${esc(d.base)}</div><div class="cue">提示：${esc(cueTxt(d))}</div><div class="ansbox"><div class="hint">你的答案應該是</div><div class="en" id="dAnsTxt" style="font-size:clamp(20px,3vw,28px)">${revealed?esc(d.ans):'先自己說說看，再按「看答案」'}</div>${revealed&&d.zh?`<div class="zh">${esc(d.zh)}</div>`:''}</div><div class="ctl" id="ctl"></div><div id="res"></div>`;
+$('#below').innerHTML='<div class="list">'+D.map((x,i)=>`<button class="row${i===cur?' cur':''}" data-i="${i}"><span class="n">${i+1}</span><span><span class="t">${esc(x.base)}</span><br><span class="hint">${esc((DT[x.t]||'').split('：')[0])}・提示：${esc(cueTxt(x))}</span></span></button>`).join('')+'</div><p class="hint" style="margin-top:14px">FSI（美國外交學院）句型操練：老師說一個句子，再給提示，你要馬上說出改好的句子。重點是不經思考、脫口而出。每題做到 3 秒內能說出來，就算熟了。</p>';
+document.querySelectorAll('.row').forEach(r=>r.onclick=()=>{stopAll();cur=+r.dataset.i;revealed=false;render()});renderCtl()}
+async function drillGo(){const d=L.drills[cur];revealed=false;heard='';render();const id=await begin();await say(d.base);if(!live(id))return;await wait(350);await say(cueSay(d));if(!live(id))return;auto=false;renderCtl();setStage('換你說！')}
+async function revealDrill(speak){const d=L.drills[cur];revealed=true;const t=$('#dAnsTxt');if(t)t.textContent=d.ans;if(speak){const r=$('#res');if(r&&!heard)r.innerHTML='';await play(d.ans)}}
+async function autoDrill(){const D=L.drills;const id=await begin();while(live(id)&&cur<D.length){revealed=false;heard='';render();const d=D[cur];await say(d.base);if(!live(id))break;await wait(350);await say(cueSay(d));if(!live(id))break;const gap=Math.max(3000,norm(d.ans).length*700/rate());setStage(`換你說！（${Math.round(gap/1000)} 秒）`);await wait(gap);if(!live(id))break;revealed=true;render();await say(d.ans);if(!live(id))break;setStage('跟著再說一次');await wait(gap);if(!live(id))break;if(cur<D.length-1)cur++;else if(loop)cur=0;else break}if(live(id)){auto=false;render()}}
+
+/* ---------- 雲端存檔與複習本 ---------- */
+let db=null,nbState='local';
+const hash=t=>{let h=5381;for(const c of String(t))h=((h<<5)+h+c.codePointAt(0))>>>0;return h.toString(36)};
+function nbSave(id,obj){if(!db)return;try{db.doc('notebook/'+id).set({...obj,at:Date.now()}).catch(()=>{})}catch(e){}}
+async function loadNotebook(){nbState='loading';const timer=setTimeout(()=>{if(nbState==='loading'){nbState='local';if(mode==='review')render()}},10000);
+try{const snap=await db.collection('notebook').get();clearTimeout(timer);
+snap.docs.forEach(doc=>{const v=doc.data();if(!v||!v.k)return;
+if(v.type==='grade'){const g=grades[v.k];if(!g||(g.at||0)<(v.at||0)){grades[v.k]={a:v.a,v:v.v,at:v.at};if(!answers[v.k])answers[v.k]=v.a}}
+if(v.type==='explain'&&!explained[v.k])explained[v.k]=v.text;
+if(v.type==='alt'&&!altCache[v.k])altCache[v.k]=v.list;if(v.type==='tr'&&v.v&&!trHist.some(x=>x.k===v.k&&(x.tone||'normal')===(v.tone||'normal')))trHist.push({k:v.k,tone:v.tone||'normal',v:v.v,at:v.at||0})});trHist.sort((a,b)=>(b.at||0)-(a.at||0));store.set('trHist',trHist);
+saveTalk();store.set('explained',explained);store.set('alts',altCache);nbState='cloud';
+for(const[k,g]of Object.entries(grades))if(!snap.docs.some(d=>d.id==='g-'+k.replace(/:/g,'-')))nbSave('g-'+k.replace(/:/g,'-'),{type:'grade',k,a:g.a,v:g.v});
+for(const[k,t]of Object.entries(explained))if(!snap.docs.some(d=>d.id==='e-'+k.replace(/:/g,'-')))nbSave('e-'+k.replace(/:/g,'-'),{type:'explain',k,text:t});
+for(const[k,l]of Object.entries(altCache))if(!snap.docs.some(d=>d.id==='a-'+hash(k)))nbSave('a-'+hash(k),{type:'alt',k,list:l});
+render()}catch(e){clearTimeout(timer);nbState='local';if(mode==='review')render()}}
+function lessonOf(sentence){for(const l of LESSONS){const i=l.paras.flat().findIndex(s=>s[0]===sentence);if(i>=0)return l.n}return null}
+function collect(){const by={};const add=(n,kind,item)=>{(by[n]=by[n]||{g:[],e:[],a:[]})[kind].push(item)};
+for(const[k,g]of Object.entries(grades)){const[n,i]=k.split(':');const l=LESSONS.find(x=>String(x.n)===n);add(n,'g',{q:l?l.questions[+i]:'',...g})}
+for(const[k,t]of Object.entries(explained)){const[n,i]=k.split(':');const l=LESSONS.find(x=>String(x.n)===n);const sen=l?l.paras.flat()[+i]:null;add(n,'e',{s:sen?sen[0]:'',t,en:k.endsWith(':en')})}
+for(const[k,list]of Object.entries(altCache)){const n=lessonOf(k);if(n==null)continue;const l=LESSONS.find(x=>x.n===n);const own=l&&l.paras.flat().find(s=>s[0]===k);if(own&&own[3]&&JSON.stringify(own[3])===JSON.stringify(list))continue;add(String(n),'a',{s:k,list})}
+return by}
+function reviewText(by){let out='# 英文家教 複習本\n';for(const n of Object.keys(by).sort((a,b)=>a-b)){const x=by[n];out+=`\n## 第 ${n} 課\n`;
+x.g.forEach(g=>{out+=`\n### 口說：${g.q}\n- 我的回答：${g.a}\n- 修正後：${g.v.corrected||''}\n`+(Array.isArray(g.v.feedback)?g.v.feedback:[g.v.feedback]).map(f=>`- ${f}`).join('\n')+`\n- 進階說法：${g.v.better||''}\n`});
+x.e.forEach(e=>{out+=`\n### 講解${e.en?'（English）':''}：${e.s}\n${e.t}\n`});x.a.forEach(a=>{out+=`\n### 還可以怎麼說：${a.s}\n`+a.list.map(z=>`- ${z[0]}（${z[1]}）`).join('\n')+'\n'})}return out}
+let downloads=null;
+function renderReview(){const by=collect(),keys=Object.keys(by).sort((a,b)=>a-b),f=store.get('revF','cur');
+const status=nbState==='cloud'?'已存到雲端：換電腦或手機打開這頁也看得到。':nbState==='loading'?'正在讀取雲端存檔…':'目前只存在這個瀏覽器（雲端存檔沒有連上）。';
+$('#stage').innerHTML=`<div class="tag">複習本</div><div class="en">你批改過的回答、老師講解和其他說法，都會自動存在這裡。</div><div class="hint">${esc(status)}</div><div class="ctl"><label class="hint">顯示 <select id="revF" style="min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:var(--bg)">${L&&L.n?`<option value="cur">本課（第 ${L.n} 課）</option>`:''}<option value="all">全部課次</option>${keys.map(n=>`<option value="${esc(n)}">第 ${esc(n)} 課</option>`).join('')}</select></label><button class="btn" id="revCopy">複製全部</button>${downloads?'<button class="btn" id="revDl">下載複習本</button>':''}</div><div id="res"></div>`;
+const fk=f==='cur'?String(L&&L.n):f,shown=keys.filter(n=>f==='all'||n===fk);
+$('#below').innerHTML=shown.length?'<div class="rv">'+shown.map(n=>{const x=by[n];return `<h2>第 ${esc(n)} 課</h2>`+
+x.g.map((g,i)=>`<div class="rvi"><div class="hint">口說批改</div><div class="q">${esc(g.q)}</div><p class="hint">我的回答：${esc(g.a)}</p><p style="font-size:18px">${esc(g.v.corrected||'')}</p>${(Array.isArray(g.v.feedback)?g.v.feedback:[g.v.feedback]).map(t=>`<p class="tip">・${esc(t)}</p>`).join('')}<p>進階：${esc(g.v.better||'')}</p><div class="ctl"><button class="btn" data-rs="${esc(g.v.corrected||'')}" ${canSpeak()?'':'hidden'}>${ico.play}聽修正版</button><button class="btn" data-rs="${esc(g.v.better||'')}" ${canSpeak()?'':'hidden'}>${ico.play}聽進階說法</button></div></div>`).join('')+
+x.e.map(e=>`<div class="rvi"><div class="hint">老師講解${e.en?'（English）':''}</div><div class="q">${esc(e.s)}</div><p class="${e.en?'':'tip'}" style="white-space:pre-line">${esc(e.t)}</p><div class="ctl"><button class="btn" data-rs="${esc(e.s)}" ${canSpeak()?'':'hidden'}>${ico.play}聽這句</button></div></div>`).join('')+
+x.a.map(a=>`<div class="rvi"><div class="hint">我們還可以怎麼說</div><div class="q">${esc(a.s)}</div>${a.list.map(z=>`<p>${esc(z[0])} <span class="zh hint">${esc(z[1]||'')}</span></p>`).join('')}</div>`).join('')}).join('')+'</div>':'<p class="hint" style="margin-top:22px">還沒有存檔。在「口說家教」請老師批改，或在「導讀」按「請老師講解」「我們還可以怎麼說」，結果就會出現在這裡。</p>';
+const sel=$('#revF');sel.value=(f==='cur'&&L&&L.n)||keys.includes(f)?f:'all';sel.onchange=()=>{store.set('revF',sel.value);render()};
+document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>play(b.dataset.rs));
+$('#revCopy').onclick=()=>{const t=reviewText(by);navigator.clipboard.writeText(t).then(()=>setStage('已複製，可以貼到筆記本保存'),()=>setStage('複製失敗，請改用下載'))};
+const dl=$('#revDl');if(dl)dl.onclick=()=>{downloads.save({filename:'英文家教複習本.md',data:reviewText(by)}).then(()=>setStage('已下載'),()=>setStage('沒有下載'))}}
+
+/* ---------- controls ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function renderCtl(){const c=$('#ctl');if(!c)return;const b=[];const play=(id,label,cls='')=>`<button class="btn ${cls}" id="${id}" ${canSpeak()?'':'disabled'}>${ico.play}${label}</button>`;
+if(mode==='read')b.push(`<button class="btn" id="prev">${ico.prev}上一句</button>`,play('one','聽這句','main'),play('all','整篇朗讀'),`<button class="btn" id="exp" hidden></button>`,altBtn(),`<button class="btn" id="allEx">整篇講解：${allEx?'開':'關'}</button>`,`<button class="btn" id="next">${ico.next}下一句</button>`);
+if(mode==='words')b.push(`<button class="btn" id="prev">${ico.prev}上一個</button>`,play('one','聽發音','main'),play('allw','連續播放'),`<button class="btn" id="next">${ico.next}下一個</button>`);
+if(mode==='shadow')b.push(`<button class="btn" id="prev">${ico.prev}上一句</button>`,dict?`<button class="btn talk${listening?' on':''}" id="mic">${ico.mic}${listening?'說完了':'換我說'}</button>`:'',play('autoS','自動跟讀'),altBtn(),`<button class="btn" id="next">${ico.next}下一句</button>`);
+if(mode==='grammar'&&L.grammar&&L.grammar.length)b.push(`<button class="btn" id="prev">${ico.prev}上一個</button>`,play('gAll','聽全部例句','main'),ask?'<button class="btn" id="gMore">再多給我幾個例句</button>':'',`<button class="btn" id="next">${ico.next}下一個</button>`);
+if(mode==='drill'&&L.drills&&L.drills.length)b.push(`<button class="btn" id="prev">${ico.prev}上一題</button>`,play('dGo','老師出題','main'),dict?`<button class="btn talk${listening?' on':''}" id="mic">${ico.mic}${listening?'說完了':'換我說'}</button>`:'',`<button class="btn" id="dAns">看答案</button>`,play('autoD','自動操練'),`<button class="btn" id="next">${ico.next}下一題</button>`);
+if(mode==='talk')b.push(play('one','聽題目','main'),dict?`<button class="btn talk${listening?' on':''}" id="mic">${ico.mic}${listening?'說完了':'用說的回答'}</button>`:'',`<button class="btn" id="next">${ico.next}下一題</button>`);
+if(speaking||auto)b.push(`<button class="btn" id="stop">${ico.stop}停止</button>`);
+c.innerHTML=b.join('');
+const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+const max=mode==='read'?sents().length:mode==='words'?L.words.length:mode==='shadow'?shadowList().length:mode==='drill'?(L.drills||[]).length||1:mode==='grammar'?(L.grammar||[]).length||1:L.questions.length;
+on('prev',()=>{stopAll();revealed=false;cur=Math.max(0,cur-1);render();if(mode==='shadow')playOne();else autoNext()});on('next',()=>{stopAll();revealed=false;cur=Math.min(max-1,cur+1);render();if(mode==='shadow')playOne();else autoNext()});on('stop',()=>{stopAll();render()});
+on('one',playOne);on('alt',showAlts);
+on('all',async()=>{const S=sents();const id=await begin();do{await sayLines(S.map(s=>s[0]),i=>{cur=i;document.querySelectorAll('.row').forEach((r,k)=>r.classList.toggle('cur',k===i));const s=S[i];const st=$('#stage .en');if(st)st.textContent=s[0];const z=$('#zhLine');if(z)z.textContent=s[1];const t=$('#stage .tag');if(t)t.textContent=`導讀・第 ${i+1}／${S.length} 句`});if(!loop||!live(id))break;await wait(1500)}while(live(id));if(live(id)){auto=false;renderCtl()}});
+on('allw',playAllWords);on('gAll',playGrammar);on('gMore',moreGrammar);on('dGo',drillGo);on('dAns',()=>revealDrill(true));on('autoD',autoDrill);on('autoS',autoShadow);on('exp',explain);on('allEx',()=>{allEx=!allEx;store.set('allEx',allEx);render()});on('exAll',explainAll);on('tour',tour);on('mic',micToggle);
+}
+function render(){renderSteps();if(grading&&mode==='talk'&&qk(cur)===grading){renderCtl();return}({toeic:renderToeic,prog:renderProg,practice:renderPractice,trans:renderTrans,srs:renderSrs,read:renderRead,words:renderWords,grammar:renderGrammar,shadow:renderShadow,drill:renderDrill,talk:renderTalk,review:renderReview})[mode]()}
+
+$('#pasteGo').onclick=()=>{const t=$('#pasteBox').value.trim();if(!t)return;const parts=t.split(/(?<=[.!?])\s+/).filter(Boolean).map(s=>[s,'']);
+L={n:'自訂',range:'—',title:'自訂文章',custom:true,paras:[parts],shadow:parts.map((_,i)=>i).slice(0,12),words:LESSONS[0].words,questions:['Tell me what this text is about in two sentences.']};cur=0;mode='read';document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.m==='read'));fillLessons();$('#sub').textContent='自訂文章練習';render()};
+
+applyToggles();autoEnroll();badge();fillLessons();const last=Math.min(store.get('lesson',LESSONS.length-1),LESSONS.length-1);$('#lessonSel').value=last;setLesson(last);{const m0=firstStep();if(m0!==mode)goStep(m0)}
+if(window.claude&&claude.use){
+claude.use('tts').then(t=>{tts=t;if(t&&t.onState)t.onState(({state})=>{ttsState=state;if(state==='idle'){const w=idleWaiters;idleWaiters=[];w.forEach(f=>f())}speaking=state==='speaking'||state==='paused';renderCtl()});fillVoiceSel();if(!t&&!bVoices.length)$('#ttsNote').textContent='此處無法播放語音，請看文字練習';render()}).catch(()=>{});
+claude.use('dictation').then(d=>{dict=d;if(d){d.onFinal(({text})=>{heard=(heard+' '+text).trim();if(mode==='trans'){const a=$('#trIn');if(a){a.value=(a.value+' '+text).trim();store.set('trDraft',a.value)}}
+if(mode==='talk'){const a=$('#ans');if(a){a.value=(a.value+' '+text).trim();answers[qk(cur)]=a.value;saveTalk();markStale()}}});d.onPartial(({text})=>{if(mode==='shadow'||mode==='drill'){const r=$('#res');if(r)r.innerHTML=`<div class="fb"><p class="hint">聽到：${esc((heard+' '+text).trim())}</p></div>`}});d.onState(({state})=>{const was=listening;listening=state==='listening';renderCtl();{const m=$('#trMic');if(m&&mode==='trans'){m.classList.toggle('on',listening);m.innerHTML=ico.mic+(listening?'說完了':'用說的')}}if(was&&!listening&&mode==='shadow')showResult();if(was&&!listening&&mode==='drill'&&L.drills){showResult(L.drills[cur].ans);revealDrill(false)}})}render()}).catch(()=>{});
+claude.use('sample').then(s=>{ask=s;render()}).catch(()=>{});
+claude.use('db').then(d=>{db=d;if(d){loadNotebook();loadSrs()}}).catch(()=>{});
+claude.use('downloads').then(d=>{downloads=d;if(mode==='review')render()}).catch(()=>{});
+}else if(!bVoices.length){$('#ttsNote').textContent='此處無法播放語音，請看文字練習'}
+}
+</script>
+<footer style="max-width:860px;margin:32px auto 24px;padding:0 16px;font-size:13px;color:#777;line-height:1.6">測試版（不需登入）：語音使用瀏覽器內建英文語音，建議用電腦版 Chrome 或 Edge；作答紀錄只存在你自己的瀏覽器。單字表來自 <a href="https://www.newgeneralservicelist.com/" target="_blank" rel="noopener">New General Service List 1.2</a>（Browne, Culligan &amp; Phillips，CC BY-SA 4.0）。</footer></body>
+</html>

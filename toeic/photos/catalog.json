@@ -1,0 +1,485 @@
+{
+ "note": "Verified descriptions of what each photo actually shows. Write Part 1 options only from these details.",
+ "photos": [
+  {
+   "id": "p01",
+   "file": "toeic/photos/p01.jpg",
+   "place": "office",
+   "en": "A woman is sitting at a wooden desk and typing on a laptop. A white coffee cup is next to the laptop. A window with trees outside is behind her. She has a ponytail and a dark cardigan.",
+   "zh": "一位女士坐在木桌前用筆電打字，筆電旁邊有一個白色咖啡杯，後面是窗戶。",
+   "people": true
+  },
+  {
+   "id": "p02",
+   "file": "toeic/photos/p02.jpg",
+   "place": "office",
+   "en": "A man is standing next to a printer on a desk and taking papers out of it. A blank whiteboard is on the wall. A window is on the left.",
+   "zh": "一位男士站在印表機旁邊，從印表機拿出紙張。牆上有一塊白板。",
+   "people": true
+  },
+  {
+   "id": "p03",
+   "file": "toeic/photos/p03.jpg",
+   "place": "office",
+   "en": "Four people are sitting around a meeting table with notebooks. A woman is standing and pointing at a blank screen on the wall. A window is on the left.",
+   "zh": "四個人坐在會議桌旁，桌上有筆記本；一位女士站著，指著牆上的螢幕。",
+   "people": true
+  },
+  {
+   "id": "p04",
+   "file": "toeic/photos/p04.jpg",
+   "place": "office",
+   "en": "A man is sitting at a desk, talking on a phone and writing in a notebook with a pen. A window is behind him.",
+   "zh": "一位男士坐在桌前，一邊講電話一邊在筆記本上寫字。",
+   "people": true
+  },
+  {
+   "id": "p05",
+   "file": "toeic/photos/p05.jpg",
+   "place": "office",
+   "en": "A woman is sitting at a desk, using a mouse and looking at a computer screen. A man with glasses is standing next to her, leaning forward with one hand on the desk, looking at the same screen.",
+   "zh": "一位女士坐著用滑鼠看電腦螢幕，一位戴眼鏡的男士站在旁邊彎身一起看。",
+   "people": true
+  },
+  {
+   "id": "p06",
+   "file": "toeic/photos/p06.jpg",
+   "place": "office",
+   "en": "A woman is holding a file folder at an open drawer of a metal filing cabinet. Her other hand is on the drawer handle.",
+   "zh": "一位女士在打開的檔案櫃抽屜前拿著一個文件夾。",
+   "people": true
+  },
+  {
+   "id": "p07",
+   "file": "toeic/photos/p07.jpg",
+   "place": "office",
+   "en": "An empty office with rows of desks, computer monitors, keyboards, office chairs and a few small plants. Large windows are on the left. No people.",
+   "zh": "空無一人的辦公室，有一排排桌子、螢幕和椅子，左邊是大窗戶。",
+   "people": false
+  },
+  {
+   "id": "p08",
+   "file": "toeic/photos/p08.jpg",
+   "place": "office",
+   "en": "A man is carrying a large cardboard box with both hands, walking through an office hallway with glass walls.",
+   "zh": "一位男士雙手抱著大紙箱走過辦公室走廊。",
+   "people": true
+  },
+  {
+   "id": "p09",
+   "file": "toeic/photos/p09.jpg",
+   "place": "office",
+   "en": "A woman is standing and giving a presentation, moving her hands as she speaks. Four people are sitting in a row and writing on notepads. A flip chart is behind her.",
+   "zh": "一位女士站著做簡報，四個人坐成一排在筆記本上寫字，後面有白報紙架。",
+   "people": true
+  },
+  {
+   "id": "p10",
+   "file": "toeic/photos/p10.jpg",
+   "place": "office",
+   "en": "A woman and a man are sitting on opposite sides of a desk and shaking hands. A window with trees is behind them.",
+   "zh": "一位女士和一位男士隔著桌子坐著握手。",
+   "people": true
+  },
+  {
+   "id": "p11",
+   "file": "toeic/photos/p11.jpg",
+   "place": "office",
+   "en": "A man is hanging his dark jacket on a coat rack next to a wooden office door.",
+   "zh": "一位男士把深色外套掛在門邊的衣帽架上。",
+   "people": true
+  },
+  {
+   "id": "p12",
+   "file": "toeic/photos/p12.jpg",
+   "place": "office",
+   "en": "A woman is watering plants on a windowsill with a green watering can. There are three potted plants. A chair and a desk are on the left.",
+   "zh": "一位女士用綠色澆水壺幫窗台上的盆栽澆水。",
+   "people": true
+  },
+  {
+   "id": "p13",
+   "file": "toeic/photos/p13.jpg",
+   "place": "cafe",
+   "en": "At a cafe counter, a customer is paying with a card at a card reader while the worker behind the counter hands her a paper cup of coffee. The customer has a brown bag on her shoulder. Pastries are in a glass case and cups are on a shelf.",
+   "zh": "咖啡店櫃台，客人用卡片付款，店員把紙杯咖啡遞給她；玻璃櫃裡有麵包。",
+   "people": true
+  },
+  {
+   "id": "p14",
+   "file": "toeic/photos/p14.jpg",
+   "place": "restaurant",
+   "en": "A waiter in a black apron is pouring water from a glass pitcher into a glass. A man and a woman are sitting at a table with a white tablecloth and plates.",
+   "zh": "服務生用玻璃水壺倒水，一男一女坐在鋪白桌巾的餐桌旁。",
+   "people": true
+  },
+  {
+   "id": "p15",
+   "file": "toeic/photos/p15.jpg",
+   "place": "store",
+   "en": "A man is looking at shirts hanging on a rack in a clothing store and holding the sleeve of one shirt.",
+   "zh": "一位男士在服飾店看衣架上的襯衫，手拿著一件襯衫的袖子。",
+   "people": true
+  },
+  {
+   "id": "p16",
+   "file": "toeic/photos/p16.jpg",
+   "place": "supermarket",
+   "en": "A woman is pushing a shopping cart down a supermarket aisle. Shelves full of products are on both sides. The cart has bananas, vegetables and a bottle of milk.",
+   "zh": "一位女士推著購物車走在超市走道，兩邊都是貨架，車裡有香蕉、蔬菜和牛奶。",
+   "people": true
+  },
+  {
+   "id": "p17",
+   "file": "toeic/photos/p17.jpg",
+   "place": "market",
+   "en": "At an outdoor market stall under a white tent, a man is stacking a box of apples on top of other boxes of fruit. Boxes of bananas and grapes are on a table.",
+   "zh": "戶外市集的帳篷下，一位男士把一箱蘋果疊到其他水果箱上；桌上有香蕉和葡萄。",
+   "people": true
+  },
+  {
+   "id": "p18",
+   "file": "toeic/photos/p18.jpg",
+   "place": "cafe",
+   "en": "An outdoor cafe terrace with empty tables and chairs. Two large umbrellas are open. Trees are in the background. No people.",
+   "zh": "戶外咖啡座，桌椅都空著，撐著兩把大陽傘，沒有人。",
+   "people": false
+  },
+  {
+   "id": "p19",
+   "file": "toeic/photos/p19.jpg",
+   "place": "kitchen",
+   "en": "A cook in a striped apron is cutting a red pepper on a cutting board in a restaurant kitchen. Tomatoes, lettuce and a yellow pepper are on the counter, next to a metal bowl.",
+   "zh": "廚師穿條紋圍裙在切菜板上切紅椒，旁邊有番茄、生菜和黃椒。",
+   "people": true
+  },
+  {
+   "id": "p20",
+   "file": "toeic/photos/p20.jpg",
+   "place": "restaurant",
+   "en": "A man and a woman are eating lunch at a table by a window and talking and smiling. There is a salad, a sandwich and two glasses of water on the table.",
+   "zh": "一男一女在窗邊的桌子吃午餐，邊吃邊聊天微笑；桌上有沙拉、三明治和兩杯水。",
+   "people": true
+  },
+  {
+   "id": "p21",
+   "file": "toeic/photos/p21.jpg",
+   "place": "restaurant",
+   "en": "A woman is sitting at a restaurant table and reading a menu. A waiter is standing next to her and writing on a notepad. A glass of water and a small vase of flowers are on the table.",
+   "zh": "一位女士坐著看菜單，服務生站在旁邊用便條本記下點餐。",
+   "people": true
+  },
+  {
+   "id": "p22",
+   "file": "toeic/photos/p22.jpg",
+   "place": "store",
+   "en": "A worker in an apron is cleaning the glass door of a shop with a cloth and holding a spray bottle in his other hand.",
+   "zh": "一位穿圍裙的店員一手拿抹布擦店門玻璃，一手拿噴瓶。",
+   "people": true
+  },
+  {
+   "id": "p23",
+   "file": "toeic/photos/p23.jpg",
+   "place": "street",
+   "en": "A woman and a man are standing at a bus stop shelter and waiting. A bus is coming down the street. There is a bench in the shelter and trees along the road.",
+   "zh": "一男一女站在公車亭等車，一輛公車正沿著街道開過來。",
+   "people": true
+  },
+  {
+   "id": "p24",
+   "file": "toeic/photos/p24.jpg",
+   "place": "station",
+   "en": "Four passengers are getting on a train at a station platform. They are carrying bags and a backpack.",
+   "zh": "四位乘客在月台上車，有人揹背包、提包包。",
+   "people": true
+  },
+  {
+   "id": "p25",
+   "file": "toeic/photos/p25.jpg",
+   "place": "airport",
+   "en": "A man is walking through an airport hall and pulling a black suitcase. An airplane can be seen through the large windows.",
+   "zh": "一位男士拉著黑色行李箱走過機場大廳，窗外看得到飛機。",
+   "people": true
+  },
+  {
+   "id": "p26",
+   "file": "toeic/photos/p26.jpg",
+   "place": "airport",
+   "en": "A woman with a backpack is handing her passport to an airline agent at a check-in counter. Her other hand is on the handle of a suitcase. An airplane is outside the window.",
+   "zh": "一位揹背包的女士在報到櫃台把護照交給地勤人員，另一手扶著行李箱。",
+   "people": true
+  },
+  {
+   "id": "p27",
+   "file": "toeic/photos/p27.jpg",
+   "place": "street",
+   "en": "Several cars are parked in a row along a quiet street lined with trees. No people.",
+   "zh": "幾輛車沿著安靜的街道停成一排，路邊有樹，沒有人。",
+   "people": false
+  },
+  {
+   "id": "p28",
+   "file": "toeic/photos/p28.jpg",
+   "place": "street",
+   "en": "A man with a backpack is riding a bicycle on a red bike path next to bushes and a building.",
+   "zh": "一位揹背包的男士在紅色自行車道上騎腳踏車。",
+   "people": true
+  },
+  {
+   "id": "p29",
+   "file": "toeic/photos/p29.jpg",
+   "place": "station",
+   "en": "Four people are sitting on a bench in a train station waiting area. Two women are reading books, a man is reading a newspaper, and a young man is looking at his phone. A train can be seen through the window.",
+   "zh": "四個人坐在車站候車區的長椅上：兩位女士看書、一位男士看報紙、一位年輕男士看手機。",
+   "people": true
+  },
+  {
+   "id": "p30",
+   "file": "toeic/photos/p30.jpg",
+   "place": "street",
+   "en": "A woman is putting a dark bag into the open trunk of a gray car.",
+   "zh": "一位女士把深色包包放進灰色汽車打開的後車廂。",
+   "people": true
+  },
+  {
+   "id": "p31",
+   "file": "toeic/photos/p31.jpg",
+   "place": "street",
+   "en": "A man is opening the back door of a yellow taxi that is stopped at the side of the road.",
+   "zh": "一位男士打開停在路邊的黃色計程車後門。",
+   "people": true
+  },
+  {
+   "id": "p32",
+   "file": "toeic/photos/p32.jpg",
+   "place": "outdoors",
+   "en": "A small white boat is tied to a wooden dock on a calm lake. Trees are on the far side of the lake. No people.",
+   "zh": "一艘白色小船綁在平靜湖面的木頭碼頭邊，沒有人。",
+   "people": false
+  },
+  {
+   "id": "p33",
+   "file": "toeic/photos/p33.jpg",
+   "place": "street",
+   "en": "Five people are walking across a street at a crosswalk in a city. Some are carrying bags.",
+   "zh": "五個人走在市區的斑馬線上過馬路，有人提著包包。",
+   "people": true
+  },
+  {
+   "id": "p34",
+   "file": "toeic/photos/p34.jpg",
+   "place": "park",
+   "en": "A man is sitting on a wooden park bench with his legs crossed and reading a newspaper. There is grass and trees behind him.",
+   "zh": "一位男士翹著腳坐在公園長椅上看報紙。",
+   "people": true
+  },
+  {
+   "id": "p35",
+   "file": "toeic/photos/p35.jpg",
+   "place": "park",
+   "en": "A woman is jogging on a path in a park with tall trees and grass.",
+   "zh": "一位女士在公園步道上慢跑，兩旁有大樹和草地。",
+   "people": true
+  },
+  {
+   "id": "p36",
+   "file": "toeic/photos/p36.jpg",
+   "place": "street",
+   "en": "Two workers wearing helmets, gloves and safety vests are standing on a ladder and fixing a streetlight.",
+   "zh": "兩位戴安全帽、穿反光背心的工人站在梯子上修路燈。",
+   "people": true
+  },
+  {
+   "id": "p37",
+   "file": "toeic/photos/p37.jpg",
+   "place": "outdoors",
+   "en": "A gardener wearing a cap, an apron and gloves is cutting bushes with garden shears in front of a building.",
+   "zh": "一位戴帽子、穿圍裙和手套的園丁在建築物前用大剪刀修剪灌木。",
+   "people": true
+  },
+  {
+   "id": "p38",
+   "file": "toeic/photos/p38.jpg",
+   "place": "street",
+   "en": "A row of bicycles is parked next to each other on a sidewalk in front of bushes. Some have baskets. No people.",
+   "zh": "一排腳踏車並排停在人行道上，有些有籃子，沒有人。",
+   "people": false
+  },
+  {
+   "id": "p39",
+   "file": "toeic/photos/p39.jpg",
+   "place": "home",
+   "en": "A man is painting a wall white with a paint roller. Half of the wall is already white.",
+   "zh": "一位男士用滾筒把牆漆成白色，牆已經漆好一半。",
+   "people": true
+  },
+  {
+   "id": "p40",
+   "file": "toeic/photos/p40.jpg",
+   "place": "street",
+   "en": "A woman is taking a photo of a fountain in a city square with her phone. A black bag is on her shoulder and a building and trees are behind the fountain.",
+   "zh": "一位女士在市區廣場用手機拍噴水池，肩上揹著黑色包包。",
+   "people": true
+  },
+  {
+   "id": "p41",
+   "file": "toeic/photos/p41.jpg",
+   "place": "street",
+   "en": "Five people are standing in a line outside the glass doors of a building entrance.",
+   "zh": "五個人在建築物入口的玻璃門外排隊。",
+   "people": true
+  },
+  {
+   "id": "p42",
+   "file": "toeic/photos/p42.jpg",
+   "place": "street",
+   "en": "A worker wearing a cap, gloves and a safety vest is sweeping leaves on a sidewalk with a broom.",
+   "zh": "一位戴帽子、穿反光背心的工人用掃把在人行道上掃落葉。",
+   "people": true
+  },
+  {
+   "id": "p43",
+   "file": "toeic/photos/p43.jpg",
+   "place": "hotel",
+   "en": "A hotel receptionist is handing a key card to a guest at the front desk. The guest is carrying a backpack. A plant is on the counter.",
+   "zh": "飯店櫃台人員把房卡遞給揹背包的客人，櫃台上有一盆植物。",
+   "people": true
+  },
+  {
+   "id": "p44",
+   "file": "toeic/photos/p44.jpg",
+   "place": "home",
+   "en": "A man is vacuuming a carpet with a red vacuum cleaner in an empty room.",
+   "zh": "一位男士用紅色吸塵器吸地毯。",
+   "people": true
+  },
+  {
+   "id": "p45",
+   "file": "toeic/photos/p45.jpg",
+   "place": "home",
+   "en": "A woman wearing an apron is washing a plate with a sponge at a kitchen sink. Water is running from the faucet and clean plates are in a dish rack.",
+   "zh": "一位穿圍裙的女士在水槽用海綿洗盤子，水龍頭開著，旁邊的碗盤架上有乾淨盤子。",
+   "people": true
+  },
+  {
+   "id": "p46",
+   "file": "toeic/photos/p46.jpg",
+   "place": "library",
+   "en": "A woman is taking a book from a shelf in a library. A bag is on her shoulder and the shelves are full of books.",
+   "zh": "一位女士在圖書館從書架上拿一本書，肩上揹著包包。",
+   "people": true
+  },
+  {
+   "id": "p47",
+   "file": "toeic/photos/p47.jpg",
+   "place": "office",
+   "en": "An empty meeting room with a long table, chairs on both sides, a blank screen on the wall, a window and a door. No people.",
+   "zh": "空無一人的會議室，有長桌、兩側的椅子、牆上的投影幕、窗戶和門。",
+   "people": false
+  },
+  {
+   "id": "p48",
+   "file": "toeic/photos/p48.jpg",
+   "place": "clinic",
+   "en": "A doctor in a white coat with a stethoscope and a clipboard is sitting and talking to a patient. The patient is sitting on an examination table.",
+   "zh": "穿白袍、掛聽診器、拿著板夾的醫生坐著和坐在診療床上的病人說話。",
+   "people": true
+  },
+  {
+   "id": "p49",
+   "file": "toeic/photos/p49.jpg",
+   "place": "home",
+   "en": "A man is kneeling and fixing the pipe under a kitchen sink with a wrench. The cabinet doors under the sink are open.",
+   "zh": "一位男士蹲著用扳手修水槽下面的水管，水槽下的櫃門開著。",
+   "people": true
+  },
+  {
+   "id": "p50",
+   "file": "toeic/photos/p50.jpg",
+   "place": "home",
+   "en": "A woman and a man are carrying a gray sofa through a doorway.",
+   "zh": "一女一男抬著灰色沙發穿過門口。",
+   "people": true
+  },
+  {
+   "id": "p51",
+   "file": "toeic/photos/p51.jpg",
+   "place": "hotel",
+   "en": "A woman is folding white towels on a bed in a hotel room. A lamp is on the table next to the bed.",
+   "zh": "一位女士在飯店房間的床上摺白毛巾，床邊桌上有檯燈。",
+   "people": true
+  },
+  {
+   "id": "p52",
+   "file": "toeic/photos/p52.jpg",
+   "place": "classroom",
+   "en": "A teacher is writing on a whiteboard at the front of a classroom. Several adults are sitting at desks and watching her.",
+   "zh": "老師在教室前面的白板上寫字，幾位成人學生坐在桌前看著她。",
+   "people": true
+  },
+  {
+   "id": "p53",
+   "file": "toeic/photos/p53.jpg",
+   "place": "warehouse",
+   "en": "A worker is driving a yellow forklift in a warehouse with tall shelves full of boxes.",
+   "zh": "一位工人在倉庫裡開黃色堆高機，旁邊是放滿箱子的高貨架。",
+   "people": true
+  },
+  {
+   "id": "p54",
+   "file": "toeic/photos/p54.jpg",
+   "place": "warehouse",
+   "en": "Cardboard boxes are stacked on wooden pallets on the floor of a warehouse. No people.",
+   "zh": "倉庫地上的木棧板堆著紙箱，沒有人。",
+   "people": false
+  },
+  {
+   "id": "p55",
+   "file": "toeic/photos/p55.jpg",
+   "place": "lab",
+   "en": "A woman in a white lab coat is sitting at a table and looking into a microscope, with one hand on the microscope's knob.",
+   "zh": "穿白色實驗衣的女士坐著看顯微鏡，一手在調顯微鏡的旋鈕。",
+   "people": true
+  },
+  {
+   "id": "p56",
+   "file": "toeic/photos/p56.jpg",
+   "place": "factory",
+   "en": "A technician wearing safety glasses and a dark uniform is checking a machine on a factory floor and holding a clipboard.",
+   "zh": "戴護目鏡、穿深色工作服的技術人員拿著板夾在檢查工廠的機器。",
+   "people": true
+  },
+  {
+   "id": "p57",
+   "file": "toeic/photos/p57.jpg",
+   "place": "street",
+   "en": "Two workers are loading cardboard boxes into the back of a delivery truck. One is carrying a box and the other is inside the truck putting a box down. They are wearing gloves.",
+   "zh": "兩位戴手套的工人把紙箱搬上貨車後面：一位抱著箱子，一位在車廂裡放箱子。",
+   "people": true
+  },
+  {
+   "id": "p58",
+   "file": "toeic/photos/p58.jpg",
+   "place": "storeroom",
+   "en": "A man is standing on a ladder and reaching for a box on a high shelf in a storeroom. Plastic boxes and cardboard boxes are on the shelves.",
+   "zh": "一位男士站在梯子上，伸手拿儲藏室高架上的箱子，架上有塑膠箱和紙箱。",
+   "people": true
+  },
+  {
+   "id": "p59",
+   "file": "toeic/photos/p59.jpg",
+   "place": "office",
+   "en": "A woman is sitting at a table and writing on a label on a cardboard box with a marker. Two more boxes with blank labels are next to her.",
+   "zh": "一位女士坐在桌前用麥克筆在紙箱的標籤上寫字，旁邊還有兩個貼著空白標籤的箱子。",
+   "people": true
+  },
+  {
+   "id": "p60",
+   "file": "toeic/photos/p60.jpg",
+   "place": "building",
+   "en": "A cleaner is mopping the floor of a long, empty hallway. Windows are along the right side.",
+   "zh": "一位清潔人員在長長的空走廊拖地，右邊有一排窗戶。",
+   "people": true
+  }
+ ]
+}
