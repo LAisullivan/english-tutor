@@ -43,7 +43,7 @@ button{cursor:pointer}
 </style>
 <header class="top">
   <h1>英文家教｜從零基礎到精通</h1>
-  <p class="sub"><span id="sub">高頻單字課程</span><span class="pub" id="pubTime">・發布 2026/12/24 11:30</span></p>
+  <p class="sub"><span id="sub">高頻單字課程</span><span class="pub" id="pubTime">・發布 2026/12/24 12:50</span></p>
   <div class="bar">
     <label>課次 <select id="lessonSel"></select></label>
     <label>語速 <input type="range" id="rate" min="0.7" max="1.2" step="0.05" value="0.85"><span id="rateV">0.85×</span></label>
@@ -562,7 +562,7 @@ if(w.endsWith('ly'))add(w.slice(0,-2));return c}
 function dictHit(t){if(!DICT)return null;const w=t.trim().toLowerCase().replace(/[.,!?]+$/,'');if(!/^[a-z][a-z'-]*$/.test(w))return null;for(const c of lemmas(w)){const d=DICT.find(x=>x[0].toLowerCase()===c);if(d)return c===w?d:[...d,w]}return null}
 function renderTrans(){const draft=store.get('trDraft','');
 $('#stage').innerHTML=`<div class="tag">翻譯・中文 ↔ 英文（自動判斷）</div><textarea id="trIn" placeholder="輸入或貼上任何中文或英文，例如：我明天可以晚一點到公司嗎？" style="min-height:110px">${esc(draft)}</textarea>
-<div class="ctl">${dict?`<button class="btn talk${listening?' on':''}" id="trMic">${ico.mic}${listening?'說完了':'用說的'}</button>`:''}<label class="hint">中翻英語氣 <select id="trTone" style="min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:var(--bg)">${Object.entries(TONES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><button class="btn main" id="trGo">翻譯</button><button class="btn" id="trClr">清除</button></div><div id="trOut"></div><div id="res"></div>`;
+<div class="ctl">${dict?`<button class="btn talk${listening?' on':''}" id="trMic">${ico.mic}${listening?'說完了':'用說的'}</button>`:''}<label class="hint" ${ask?'':'hidden'}>中翻英語氣 <select id="trTone" style="min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:var(--bg)">${Object.entries(TONES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><button class="btn main" id="trGo">翻譯</button><button class="btn" id="trClr">清除</button></div><div id="trOut"></div><div id="res"></div>`;
 $('#trTone').value=trTone;$('#trTone').onchange=e=>{trTone=e.target.value;store.set('trTone',trTone)};
 $('#trIn').oninput=e=>store.set('trDraft',e.target.value);
 $('#trIn').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();translate(false)}};
@@ -572,7 +572,7 @@ renderTrHist();if(trCur)drawTr(trCur.v,trCur.k,true)}
 function trDocId(x){return 't-'+hash(x.k+'|'+(x.tone||'normal'))}
 function trDel(list){const ids=new Set(list.map(trDocId));trHist=trHist.filter(x=>!ids.has(trDocId(x)));store.set('trHist',trHist);if(db)ids.forEach(id=>{try{db.doc('notebook/'+id).delete().catch(()=>{})}catch(e){}});if(trCur&&ids.has(trDocId(trCur)))trCur=null}
 let trAsk=false;
-function renderTrHist(){if(!trHist.length){$('#below').innerHTML='<p class="hint" style="margin-top:16px">翻過的句子會存在這裡（雲端），再翻同一句不會再花 Token。快捷鍵：Ctrl＋Enter 翻譯。</p>';return}
+function renderTrHist(){if(!trHist.length){$('#below').innerHTML='<p class="hint" style="margin-top:16px">翻過的句子會存在這個瀏覽器裡，再翻同一句會直接顯示。快捷鍵：Ctrl＋Enter 翻譯。</p>';return}
 $('#below').innerHTML=`<div class="rv"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h2 style="margin:0">翻譯紀錄（${trHist.length}）</h2>${trAsk?`<span class="ctl"><span>確定刪除全部 ${trHist.length} 筆紀錄？刪除後無法復原。</span><button class="btn r0" id="trAllYes">確定刪除</button><button class="btn" id="trAllNo">取消</button></span>`:'<button class="btn" id="trAll">清除全部紀錄</button>'}</div>
 ${trHist.slice(0,60).map((x,i)=>`<div class="row" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span class="n">${i+1}</span><button data-th="${i}" style="all:unset;cursor:pointer;display:block"><span class="t">${esc(x.k)}</span><br><span class="hint">${esc(x.v.translation||'')}</span></button><button class="ibtn" data-td="${i}" aria-label="刪除這筆" title="刪除這筆" style="border-color:var(--line)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}${trHist.length>60?`<p class="hint">只顯示最近 60 筆，共 ${trHist.length} 筆。</p>`:''}</div>`;
 document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const x=trHist[+b.dataset.th];store.set('trDraft',x.k);trCur=x;render();window.scrollTo({top:0,behavior:'smooth'})});
@@ -581,7 +581,7 @@ const a=$('#trAll');if(a)a.onclick=()=>{trAsk=true;renderTrHist()};const n=$('#t
 const y=$('#trAllYes');if(y)y.onclick=()=>{trDel(trHist.slice());trAsk=false;const o=$('#trOut');if(o)o.innerHTML='';renderTrHist();setStage('翻譯紀錄已全部清除')}}
 function enText(v,k){return v.dir==='zh2en'?v.translation:k}
 function drawTr(v,k,cached){const o=$('#trOut');if(!o)return;const en=enText(v,k),kw=Array.isArray(v.keywords)?v.keywords:[],alts=Array.isArray(v.alts)?v.alts:[],notes=Array.isArray(v.notes)?v.notes:[];
-o.innerHTML=`<div class="fb trout"><h3>${v.dir==='zh2en'?'英文翻譯':'中文翻譯'}${cached?'（已存，不花 Token）':''}</h3><div class="trbig">${esc(v.translation||'')}</div><div class="ctl">${canSpeak()&&en?`<button class="btn" id="trPlay">${ico.play}${v.dir==='zh2en'?'聽英文':'聽原文'}</button>`:''}<button class="btn" id="trCopy">複製翻譯</button></div>
+o.innerHTML=`<div class="fb trout"><h3>${v.dir==='zh2en'?'英文翻譯':'中文翻譯'}${cached?'（已存）':''}</h3><div class="trbig" style="white-space:pre-line">${esc(v.translation||'')}</div>${v.local?'<p class="hint" style="margin:0">瀏覽器內建的機器翻譯，在你的電腦上完成，偶爾會不夠自然。</p>':''}<div class="ctl">${canSpeak()&&en?`<button class="btn" id="trPlay">${ico.play}${v.dir==='zh2en'?'聽英文':'聽原文'}</button>`:''}<button class="btn" id="trCopy">複製翻譯</button></div>
 ${alts.length?`<h3>其他說法</h3>${alts.map((a,i)=>`<div class="alt"><button class="ibtn" data-ta="${i}" ${canSpeak()?'':'hidden'}>${ico.play}</button><div><div class="ae">${esc(a[0]||'')}</div><div class="az">${esc(a[1]||'')}</div></div></div>`).join('')}`:''}
 ${kw.length?`<h3>重點單字</h3><div class="kw">${kw.map(x=>`<b>${esc(x[0]||'')}</b><span>${esc(x[1]||'')}</span>`).join('')}</div>`:''}
 ${notes.length?`<h3>老師說明</h3>${notes.map(n=>`<p>・${esc(n)}</p>`).join('')}`:''}</div>`;
@@ -589,17 +589,30 @@ const p=$('#trPlay');if(p)p.onclick=()=>play(en);
 $('#trCopy').onclick=()=>navigator.clipboard.writeText(v.translation||'').then(()=>setStage('已複製'),()=>setStage('複製失敗，請手動選取'));
 document.querySelectorAll('[data-ta]').forEach(b=>b.onclick=()=>play(alts[+b.dataset.ta][0]))}
 function drawDict(d,k){const o=$('#trOut');if(!o)return;const[ex,exz]=String(d[3]||'').split('｜');
-o.innerHTML=`<div class="fb trout"><h3>單字表查到了（第 ${DICT.findIndex(x=>x[0]===d[0])+1} 個高頻字，不花 Token）</h3><div class="trbig">${esc(d[0])} <span class="hint" style="font-size:16px">${esc(d[1])}</span></div>${d[4]?`<p class="hint" style="margin:0">你查的 ${esc(d[4])} 是 ${esc(d[0])} 的變化形</p>`:''}<p style="font-size:19px">${esc(d[2])}</p><p>${esc(ex||'')}<br><span class="hint">${esc(exz||'')}</span></p><div class="ctl">${canSpeak()?`<button class="btn" id="dPlay">${ico.play}聽發音</button>`:''}${ask?'<button class="btn" id="dMore">請老師用句子解釋</button>':''}</div></div>`;
+o.innerHTML=`<div class="fb trout"><h3>單字表查到了（第 ${DICT.findIndex(x=>x[0]===d[0])+1} 個高頻字）</h3><div class="trbig">${esc(d[0])} <span class="hint" style="font-size:16px">${esc(d[1])}</span></div>${d[4]?`<p class="hint" style="margin:0">你查的 ${esc(d[4])} 是 ${esc(d[0])} 的變化形</p>`:''}<p style="font-size:19px">${esc(d[2])}</p><p>${esc(ex||'')}<br><span class="hint">${esc(exz||'')}</span></p><div class="ctl">${canSpeak()?`<button class="btn" id="dPlay">${ico.play}聽發音</button>`:''}${ask?'<button class="btn" id="dMore">請老師用句子解釋</button>':''}</div></div>`;
 const p=$('#dPlay');if(p)p.onclick=()=>playWordEx(d[0],ex||'',false);const m=$('#dMore');if(m)m.onclick=()=>translate(true)}
+/* 沒有 Claude 時，用瀏覽器內建翻譯（Edge 148+／Chrome 138+，在使用者電腦上執行，文字不會送出） */
+const LT={};const hasLT=()=>'Translator' in window;
+async function localTranslator(zh,onProg){const dir=zh?'zh2en':'en2zh';if(LT[dir])return LT[dir];
+for(const c of zh?['zh-Hant','zh-TW','zh']:['zh-Hant','zh-TW']){const o=zh?{sourceLanguage:c,targetLanguage:'en'}:{sourceLanguage:'en',targetLanguage:c};let a='unavailable';try{a=await Translator.availability(o)}catch(e){}
+if(a==='unavailable')continue;if(a!=='available')onProg(0);
+return LT[dir]=await Translator.create({...o,monitor(m){m.addEventListener('downloadprogress',e=>onProg(e.loaded||0))}})}
+throw{code:'lang'}}
+function localWords(en){if(!DICT)return[];const seen=new Set(),out=[];for(const w of en.toLowerCase().match(/[a-z][a-z'-]*/g)||[]){for(const c of lemmas(w)){const i=DICT.findIndex(x=>x[0].toLowerCase()===c);if(i<0)continue;if(i>=200&&!seen.has(i)){seen.add(i);out.push(i)}break}}
+return out.sort((a,b)=>b-a).slice(0,5).map(i=>[DICT[i][0],DICT[i][2]])}
+async function localTranslate(k,zh){const say=t=>{const o=$('#trOut');if(o&&mode==='trans')o.innerHTML=`<div class="fb"><p>${t}</p></div>`};
+const tr=await localTranslator(zh,p=>say(`第一次使用，瀏覽器正在下載翻譯語言包… ${Math.round(p*100)}%<br><span class="hint">只需要下載一次，請不要關掉這個頁面。</span>`));say('翻譯中…');
+const out=[];for(const line of k.split('\n'))out.push(line.trim()?await tr.translate(line):'');const text=out.join('\n').trim();if(!text)throw 0;
+return{translation:text,local:true,keywords:localWords(zh?text:k)}}
 async function translate(force){const k=($('#trIn').value||'').trim();if(!k)return;if(k.length>1500){setStage('一次最多 1500 字，請分段翻譯');return}store.set('trDraft',k);
 const tone=trTone4(k),hit=trHist.find(x=>x.k===k&&(x.tone||'normal')===tone);if(hit&&!force){trCur=hit;return drawTr(hit.v,k,true)}
 if(!force){const d=dictHit(k);if(d)return drawDict(d,k)}
-if(!ask){$('#trOut').innerHTML='<div class="fb"><p>翻譯功能目前無法使用（需要在 Claude 裡打開這個頁面）。</p></div>';return}
+if(!ask&&!hasLT()){$('#trOut').innerHTML='<div class="fb"><p>這個瀏覽器沒有內建翻譯。請用電腦版 Edge（148 版以上）或 Chrome（138 版以上）打開這個頁面；如果已經在用，請先更新瀏覽器。</p><p class="hint">查單一英文單字不受影響，常用字都可以直接查。</p></div>';return}
 $('#trOut').innerHTML='<div class="fb"><p>翻譯中…</p></div>';const zh=isZh(k);
 const prompt=zh?`你是專業的中英翻譯兼英文家教，學生英文程度 CEFR A1–A2，母語繁體中文（台灣）。把下面的中文翻成自然、道地的英文，語氣：${TONES[tone]}。用字盡量簡單但要是母語人士真的會說的。只回傳 JSON：{"dir":"zh2en","translation":"英文翻譯","alts":[["另一種英文說法","繁中一句說明語氣或用法差別"]],"keywords":[["英文單字或片語","中文意思"]],"notes":["繁中一句重點說明"]}；alts 最多 2 個，keywords 最多 5 個，notes 最多 2 個。\n中文：${k}`
 :`你是專業的英中翻譯兼英文家教，學生英文程度 CEFR A1–A2，母語繁體中文（台灣）。把下面的英文翻成自然的繁體中文（台灣用語）。只回傳 JSON：{"dir":"en2zh","translation":"中文翻譯","keywords":[["原文中的英文單字或片語","中文意思"]],"notes":["繁中一句文法或用法說明"]}；keywords 最多 6 個（挑學生可能不懂的），notes 最多 2 個。\n英文：${k}`;
-try{const v=await ask.json(prompt,{modelTier:'default'});if(!v||!v.translation)throw 0;v.dir=zh?'zh2en':'en2zh';const e={k,tone,v,at:Date.now()};trHist=[e,...trHist.filter(x=>!(x.k===k&&(x.tone||'normal')===tone))].slice(0,300);store.set('trHist',trHist);nbSave(trDocId({k,tone}),{type:'tr',k,tone,v});trCur=e;if(mode==='trans'){drawTr(v,k,false);renderTrHist()}}
-catch(e){const o=$('#trOut');if(o)o.innerHTML=`<div class="fb"><p>${e&&e.code==='rate_limited'?'翻譯太頻繁了，請過一分鐘再試。':'這次翻譯沒有成功，請再按一次。'}</p></div>`}}
+try{const v=ask?await ask.json(prompt,{modelTier:'default'}):await localTranslate(k,zh);if(!v||!v.translation)throw 0;v.dir=zh?'zh2en':'en2zh';const e={k,tone,v,at:Date.now()};trHist=[e,...trHist.filter(x=>!(x.k===k&&(x.tone||'normal')===tone))].slice(0,300);store.set('trHist',trHist);nbSave(trDocId({k,tone}),{type:'tr',k,tone,v});trCur=e;if(mode==='trans'){drawTr(v,k,false);renderTrHist()}}
+catch(e){const o=$('#trOut');if(o)o.innerHTML=`<div class="fb"><p>${e&&e.code==='rate_limited'?'翻譯太頻繁了，請過一分鐘再試。':e&&e.code==='lang'?'這個瀏覽器的內建翻譯目前不支援繁體中文，或電腦空間不足。請更新瀏覽器後再試。':e&&e.name==='NotAllowedError'?'瀏覽器還沒允許下載語言包，請再按一次「翻譯」。':'這次翻譯沒有成功，請再按一次。'}</p></div>`}}
 
 /* ---------- 艾賓浩斯間隔複習 ---------- */
 const IV=[1,2,4,7,15,30,60,120];
